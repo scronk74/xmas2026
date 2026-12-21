@@ -49,7 +49,7 @@ const h = (tag, props, ...kids) => { const e = Object.assign(document.createElem
 export function play(el, ctx) {
   const { rounds, suspects } = ctx.data;
   const s = { role: null, round: 0, face: null, built: false, heard: false, tab: 'describe', picked: null, ...ctx.saved };
-  let part = 'hat', misses = 0, hints = 0, since = Date.now(), message = '';
+  let part = 'hat', hints = 0, message = '';
   const save = () => ctx.save(s);
 
   // What this phone does in the current round.
@@ -66,21 +66,21 @@ export function play(el, ctx) {
       const n = PARTS[k].v.length;
       return [k, t.parts.includes(k) ? (t.build[k] + 1 + Math.floor(Math.random() * (n - 1))) % n : t.build[k]];
     }));
-    part = t.parts[0]; misses = hints = 0; since = Date.now(); message = '';
+    part = t.parts[0]; hints = 0; message = '';
     save(); render();
   };
   const next = () => {
     if (!s.built || !s.heard) return render();
     s.round++;
     if (s.round < rounds.length) startRound();
-    else { misses = hints = 0; since = Date.now(); message = ''; save(); render(); }
+    else { hints = 0; message = ''; save(); render(); }
     el.scrollIntoView();
   };
   const button = (text, onclick, cls = 'btn') => h('button', { type: 'button', textContent: text, className: cls, onclick });
   const say = (t) => { message = t; const m = el.querySelector('.status'); if (m) m.textContent = t; };
   const status = () => { const p = h('p', { className: 'status', textContent: message }); p.setAttribute('aria-live', 'polite'); return p; };
-  const hintReady = () => misses >= 3 || Date.now() - since > 90000;
-  const hintButton = (fn) => button('Ask Noelle for a hint', () => (hintReady() ? fn() : say('Noelle: “Try a little longer first. I believe in you. Mostly.”')), 'btn plain');
+  let miss = () => {};
+  const hintButton = (fn) => { const x = ctx.kit.hinter([fn], say, 90); miss = x.miss; return x.button; };
 
   function chooseRole() {
     const pick = (role) => () => { s.role = role; startRound(); };
@@ -130,15 +130,15 @@ export function play(el, ctx) {
     box.append(tabs, options, status(),
       button('Check the disguise', () => {
         const n = wrong().length;
-        if (!n) { s.built = true; message = ''; save(); return render(); }
-        misses++; say(`${t.parts.length - n} of ${t.parts.length} parts are right. Keep talking.`);
+        if (!n) { ctx.kit.sfx.good(); s.built = true; message = ''; save(); return render(); }
+        miss(); ctx.kit.sfx.click(); say(`${t.parts.length - n} of ${t.parts.length} parts are right. Keep talking.`);
       }),
       hintButton(() => {
         const k = wrong()[0];
-        if (!k) return say('Noelle: “It looks right to me. Check it.”');
+        if (!k) return 'It looks right to me. Check it.';
         const name = PARTS[k].name.toLowerCase();
-        if (++hints < 3) return say(`Noelle: “Look harder at the ${name}.”`);
-        s.face[k] = t.build[k]; save(); redraw(); showOptions(); say(`Noelle: “Oh, give it here. I fixed the ${name}.”`);
+        if (++hints < 3) return `Look harder at the ${name}.`;
+        s.face[k] = t.build[k]; save(); redraw(); showOptions(); return `Oh, give it here. I fixed the ${name}.`;
       }));
     return box;
   }
@@ -153,7 +153,7 @@ export function play(el, ctx) {
       const who = suspects[s.picked];
       accuse.disabled = true;
       if (await ctx.check(who.name)) return peel(who);
-      accuse.disabled = false; misses++;
+      accuse.disabled = false; miss(); ctx.kit.sfx.bad();
       say(`${who.name}: “ME? I have an alibi and a lawyer.” Not your impostor.`);
     }, 'btn');
     const mark = () => { [...grid.children].forEach((c, i) => c.setAttribute('aria-pressed', i === s.picked)); if (s.picked !== null) accuse.textContent = `Accuse ${suspects[s.picked].name}`; };
@@ -162,11 +162,12 @@ export function play(el, ctx) {
     el.replaceChildren(h('h2', { textContent: 'One of these is Ace' }),
       h('p', { textContent: 'Your last two disguises share exactly three features. Only one suspect has all three. Agree on it, then both accuse.' }),
       refs, grid, h('div', { className: 'accuse' }, status(), accuse),
-      hintButton(() => say(`Noelle: “Both disguises have the same ${PARTS[shared[hints++ % 3]].name.toLowerCase()}.”`)));
+      hintButton(() => `Both disguises have the same ${PARTS[shared[hints++ % 3]].name.toLowerCase()}.`));
     if (ctx.admin) el.append(h('p', { textContent: `Admin: shared parts are ${shared.join(', ')}.` }));
   }
 
   function peel(who) {
+    setTimeout(ctx.kit.sfx.win, 1600);
     el.replaceChildren(h('h2', { textContent: 'Nobody move' }), h('div', { className: 'peel paper' },
       h('div', { innerHTML: `<svg viewBox="0 0 200 240" role="img" aria-label="Agent Ace, unmasked">${shape('M30 240Q36 206 76 202H124Q164 206 170 240z', '#211b22')}${shape('M80 176h40v34H80z', '#171318')}${both(ear)}<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>${shape('M44 126Q36 66 84 60 136 40 160 82 166 104 154 126 148 96 118 92 84 104 58 92 50 104 44 126z', '#3b2016')}${shape('M50 112H150L142 136Q120 144 108 122H92Q80 144 58 136z', '#171318')}${shape('M74 156Q100 164 126 156 118 180 100 180 82 180 74 156z', '#fff')}</svg>` }),
       h('div', { className: 'mask', innerHTML: drawFace(who.face, '') })),
@@ -186,8 +187,8 @@ export function play(el, ctx) {
       kids.push(h('div', { className: 'chips two' }, tab('describe', s.heard ? 'Describe: done' : 'Describe'), tab('build', s.built ? 'Build: done' : 'Build')));
     }
     kids.push(s.tab === 'describe' ? describeView(t) : buildView(t));
-    if (ctx.admin) kids.push(button('Admin: skip this round', () => { s.built = s.heard = true; next(); }, 'btn plain'));
     el.replaceChildren(...kids);
+    ctx.skip(el, () => { s.built = s.heard = true; next(); });
   }
   render();
 }

@@ -4,21 +4,30 @@
 
 ## Test it
 
-These links open a practice version with made-up elves and a fake hiding spot.
+All seven games are playable, with made-up content and fake hiding spots.
 
 | What | Link |
 |---|---|
-| **1. Play The Disguise** (open on both phones) | [https://scronk74.github.io/xmas2026/#u=disguise.TEST-DISGUISE](https://scronk74.github.io/xmas2026/#u=disguise.TEST-DISGUISE) |
+| **1. Unlock every game** (open on both phones) | [https://scronk74.github.io/xmas2026/#test](https://scronk74.github.io/xmas2026/#test) |
 | **2. Start over** (clears that phone) | [https://scronk74.github.io/xmas2026/#reset](https://scronk74.github.io/xmas2026/#reset) |
-| See the tree | [https://scronk74.github.io/xmas2026/](https://scronk74.github.io/xmas2026/) |
-| Game ideas to review | [https://scronk74.github.io/xmas2026/games.html](https://scronk74.github.io/xmas2026/games.html) |
 
-1. Open link 1 on two iPhones and tap **Accept the job** on both.
-2. On one phone, tap **I'll describe first**. On the other, tap **I'll build first**.
-3. Play to the end, where Ace is unmasked and a fake hiding spot appears.
-4. To play again, open link 2 on each phone and tap **Reset this phone** twice.
+1. Open link 1 on two iPhones, with silent mode off.
+2. Tap the same ornament on both phones, then **Accept the job**.
+3. Each of you picks a different role. Talk, and don't peek at each other's screens.
+4. Stuck, or just looking around? Scroll down and tap **Testing: skip this part**.
+5. After a game, tap **Testing: play this one again** to replay it.
 
-Only one phone? Use a computer as the second one.
+| Order | Game | What you do | Watch for |
+|---|---|---|---|
+| 1 | Security Camera | Watch your tape, then answer questions about your partner's | Is there enough time to look? |
+| 2 | Sort the Loot | Each phone can read half the labels. Find four groups of four | Is reading them out fun or a chore? |
+| 3 | Mission Control | One runs the house, the other has the map. Call each other or shout | Is it worth keeping? |
+| 4 | Laser Shaft | Aim a laser together, then each lower Ace by tilting | Does tilt feel right? |
+| 5 | The Disguise | One describes an elf, the other builds it | Too easy or too hard? |
+| 6 | Two Buttons | Call out patterns, then press together five times | Do both phones say "Now!" at the same moment? |
+| 7 | Defuse the Fruitcake | One has the cake, the other has the manual. Five minutes | Is five minutes right? Does the star line up at the end? |
+
+Mission Control's rooms and answers are invented, so use its **Peek** button instead of taping up cards.
 
 A small, one-Christmas puzzle site. Plain HTML, CSS and JavaScript, served by GitHub Pages.
 

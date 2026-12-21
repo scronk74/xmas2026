@@ -11,16 +11,27 @@ function drawBolts() {
   }).join('');
 }
 
-const { open, normalize, answerKey } = await import(`./crypt.js${v}`);
+// Loads a module, retrying twice so one dropped request on shaky wifi doesn't kill the game.
+async function bring(path) {
+  for (let i = 0; ; i++) {
+    try { return await import(`./${path}${v}${i ? `${v ? '&' : '?'}retry=${i}` : ''}`); } catch (err) {
+      if (i === 2) { $('note').textContent = 'Part of the game didn’t load. Check your connection, then refresh the page.'; throw err; }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+}
+const [{ open, normalize, answerKey }, { makeKit }] = await Promise.all([bring('crypt.js'), bring('kit.js')]);
+const wait1 = () => new Promise((r) => setTimeout(r, 1000));
 const get = async (path) => {
-  const res = await fetch(new URL(`../../data/${path}${v}`, import.meta.url));
+  const url = new URL(`../../data/${path}${v}`, import.meta.url);
+  const res = await fetch(url).catch(() => wait1().then(() => fetch(url)));
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.json();
 };
 
 // Progress lives only on this phone. If storage fails, the game still runs until the page closes.
 const KEY = 'claus-job';
-const blank = () => ({ codes: {}, solved: {}, progress: {}, briefed: {}, muted: false, master: null });
+const blank = () => ({ codes: {}, solved: {}, progress: {}, briefed: {}, muted: false, master: null, testing: false });
 let state = blank();
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep playing */ } };
@@ -54,7 +65,8 @@ function drawTree() {
   $('lights').innerHTML = jobs.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
   $('lights').setAttribute('aria-label', `${n} of ${jobs.length} jobs finished`);
   $('star').setAttribute('fill', state.solved.fruitcake ? '#ffd76a' : '#6d4320');
-  $('admin').hidden = !state.master;
+  $('admin').hidden = !state.master && !state.testing;
+  if (state.testing) $('admin-text').textContent = 'Testing mode. Every game is unlocked on this phone.';
 }
 
 function showHub() {
@@ -85,6 +97,10 @@ $('sheet-form').onsubmit = async (e) => {
 };
 $('sheet-close').onclick = () => $('sheet').close();
 
+const kit = makeKit(() => {
+  if (state.muted) return null;
+  const s = sound(); s.out.gain.value = 0.5; return s;
+});
 const el = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
 
 async function showJob(id) {
@@ -105,12 +121,13 @@ async function showJob(id) {
   }
   if (!state.briefed[id]) { await briefing(id, puzzle, body); if (turn !== current) return; }
   try {
-    const mod = await import(`./puzzles/${puzzle.type}.js${v}`);
+    const mod = await bring(`puzzles/${puzzle.type}.js`);
     if (turn !== current) return;
     const stage = el('div', '');
     body.replaceChildren(stage);
     mod.play(stage, {
-      data: puzzle, admin: !!state.master, saved: state.progress[id],
+      data: puzzle, kit, admin: !!state.master, saved: state.progress[id],
+      skip: (box, fn) => { if (state.master || state.testing) box.append(kit.btn('Testing: skip this part', fn, 'btn plain')); },
       save: (p) => { state.progress[id] = p; save(); },
       check: async (answer) => {
         for (const box of vault[id].reveals) {
@@ -153,17 +170,27 @@ function showReveal(id) {
   $('rescue').hidden = true;
   $('job-body').replaceChildren(card, back);
   scrollTo(0, 0);
+  if (id === 'fruitcake') {
+    bring('finale.js').then(({ show }) => { show($('job-body'), kit, r, state.progress[id]?.role, showHub); again(); }).catch(() => {});
+  } else again();
+  function again() {
+    if (state.testing || state.master) $('job-body').append(kit.btn('Testing: play this one again', () => { for (const k of ['solved', 'progress', 'briefed']) delete state[k][id]; save(); showJob(id); }, 'btn plain'));
+  }
 }
 
 // An original sneaky bass line with sleigh bells. About five seconds, to fit the fuse.
 let audio;
+function sound() {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    audio.riff = audio.createGain(); audio.riff.gain.value = 0.5; audio.riff.connect(audio.destination);
+  }
+  if (audio.state !== 'running') audio.resume();
+  return { audio, out: audio.riff };
+}
 function playRiff() {
   try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-    const step = 0.2, t0 = audio.currentTime + 0.08, out = audio.createGain();
-    out.gain.value = 0.5; out.connect(audio.destination);
-    audio.riff = out;
+    const { out } = sound(), step = 0.2, t0 = audio.currentTime + 0.08;
     const tone = (at, midi, len, type, vol) => {
       const o = audio.createOscillator(), g = audio.createGain();
       o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
@@ -211,7 +238,12 @@ async function readLink() {
     const code = normalize(admin[1]), [first] = Object.values(vault);
     if (first && await open(code, first.puzzleMaster)) { state.master = code; save(); return showHub(); }
   }
+  if (hash === '#test') {
+    for (const [id, box] of Object.entries(vault)) if (await open(`TEST${id.toUpperCase()}`, box.puzzle)) { state.codes[id] = `TEST${id.toUpperCase()}`; state.testing = true; }
+    save();
+  }
   showHub();
+  if (hash === '#test') $('note').textContent = state.testing ? 'Testing mode. Everything’s unlocked. Tap any ornament, on both phones. Be honest. Ace can take it.' : 'There are no practice games here now. These are the real ones.';
   if (hash === '#reset') { $('admin-text').textContent = 'Start over? This clears every job on this phone.'; $('admin').hidden = false; $('admin').scrollIntoView(); }
   if (card) $('note').textContent = 'That card’s code didn’t work. Scan it again, or tap its ornament and type the code printed on it.';
   if (admin) $('note').textContent = 'That code didn’t open anything.';
