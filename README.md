@@ -1,5 +1,7 @@
 # The Claus Job
 
+**[Open The Claus Job](https://scronk74.github.io/xmas2026/)**
+
 A small, one-Christmas puzzle site. Plain HTML, CSS and JavaScript, served by GitHub Pages.
 
 ## If you're one of the agents
