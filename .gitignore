@@ -1,0 +1,8 @@
+# Real answers, hiding spots, codes: never commit
+secrets/
+
+# Generated printables (QR sheet, cheat sheet): never commit
+print/
+
+node_modules/
+.DS_Store
