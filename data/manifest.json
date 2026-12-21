@@ -1,0 +1,12 @@
+{
+  "agents": { "north": "Agent North", "pole": "Agent Pole", "both": "Both agents" },
+  "jobs": [
+    { "id": "laser",   "name": "Laser Grid",         "agent": "north", "x": 20, "y": 78 },
+    { "id": "grid",    "name": "The Floor Plan",     "agent": "north", "x": 30, "y": 59 },
+    { "id": "carol",   "name": "Intercepted Carol",  "agent": "north", "x": 39, "y": 41 },
+    { "id": "safe",    "name": "Crack the Safe",     "agent": "pole",  "x": 80, "y": 78 },
+    { "id": "letter",  "name": "Letter to the Boss", "agent": "pole",  "x": 70, "y": 59 },
+    { "id": "loot",    "name": "Sort the Loot",      "agent": "pole",  "x": 61, "y": 41 },
+    { "id": "keys",    "name": "Two Keys",           "agent": "both",  "x": 50, "y": 23 }
+  ]
+}
