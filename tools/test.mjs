@@ -42,11 +42,18 @@ if (secret.jobs.disguise) test('disguise: exactly one suspect fits', () => {
   assert.deepEqual(fits.map((s) => s.name), answers);
 });
 
+test('public test codes only ever guard stand-in content', () => {
+  const testing = Object.values(secret.jobs).filter((p) => p.testing);
+  for (const p of testing) assert.match(p.reveal.spot, /^Stand-in/);
+  for (const p of Object.values(secret.jobs)) assert.equal(p.code.startsWith('TEST-'), !!p.testing);
+  if (!testing.length) assert.ok(!readFileSync(join(root, 'README.md'), 'utf8').includes('#u='), 'remove the test links from the README');
+});
+
 test('no secrets in public files', () => {
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   assert.ok(!files.some((f) => /^(secrets|print)\//.test(f)));
   const hidden = [secret.master];
-  for (const p of Object.values(secret.jobs)) hidden.push(p.code, ...p.answers, p.reveal.spot, p.reveal.note, p.cardSpot, ...(p.private ?? []));
+  for (const p of Object.values(secret.jobs)) hidden.push(p.testing ? null : p.code, ...p.answers, p.reveal.spot, p.reveal.note, p.cardSpot, ...(p.private ?? []));
   for (const f of files.filter((n) => !/\.woff2$/.test(n))) {
     const text = readFileSync(join(root, f), 'utf8').toLowerCase();
     for (const h of hidden.filter(Boolean)) assert.ok(!text.includes(h.toLowerCase()), `a secret appears in ${f}`);

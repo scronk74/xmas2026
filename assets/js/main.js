@@ -212,6 +212,7 @@ async function readLink() {
     if (first && await open(code, first.puzzleMaster)) { state.master = code; save(); return showHub(); }
   }
   showHub();
+  if (hash === '#reset') { $('admin-text').textContent = 'Start over? This clears every job on this phone.'; $('admin').hidden = false; $('admin').scrollIntoView(); }
   if (card) $('note').textContent = 'That card’s code didn’t work. Scan it again, or tap its ornament and type the code printed on it.';
   if (admin) $('note').textContent = 'That code didn’t open anything.';
 }

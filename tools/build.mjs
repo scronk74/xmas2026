@@ -16,7 +16,8 @@ const rotate = process.argv.includes('--rotate');
 const newCode = () => [...Array.from({ length: 4 }, () => words[randomInt(words.length)]), randomInt(10, 100)].join('-').toUpperCase();
 
 if (!secret.master || rotate) secret.master = newCode();
-for (const p of Object.values(secret.jobs)) if (!p.code || rotate) p.code = newCode();
+// Jobs marked "testing" hold stand-in content behind a public TEST- code. Unmarking one gives it a real code.
+for (const p of Object.values(secret.jobs)) if (!p.testing && (!p.code || rotate || p.code.startsWith('TEST-'))) p.code = newCode();
 writeFileSync(file, JSON.stringify(secret, null, 2) + '\n');
 
 const master = normalize(secret.master), out = {};
