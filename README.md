@@ -20,6 +20,6 @@ Some puzzles check every guess, so once unlocked, the answer is in that phone's 
 
 ## Working on it
 
-Run `node tools/stamp.mjs` before committing changes to CSS, JS or data. It refreshes the cache-busting version in `index.html`.
+Run `npm install` once. After any change, run `npm run build` (encrypts content, writes the local print sheets, refreshes cache versions), then `npm test`. Codes are generated once and kept; only `node tools/build.mjs --rotate` replaces them, which makes printed cards useless.
 
 Fonts are self-hosted under the SIL Open Font License; licenses are in `assets/fonts/`.

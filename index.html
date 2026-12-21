@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="dark">
 <title>The Claus Job</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/css/main.css?v=1035c9ce">
-<script type="module" src="assets/js/main.js?v=1035c9ce"></script>
+<link rel="stylesheet" href="assets/css/main.css?v=85eab039">
+<script type="module" src="assets/js/main.js?v=85eab039"></script>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -56,6 +56,7 @@
     </svg>
     <div id="ornaments"></div>
   </div>
+  <div id="admin" hidden><p>Admin mode. Finished games are unlocked on this phone.</p><button type="button" id="reset" class="btn">Reset this phone</button></div>
 
   <aside class="note">
     <svg viewBox="0 0 80 90" aria-hidden="true">
@@ -69,15 +70,27 @@
       <path d="M34 50q7 4 12-1-5 7-12 1z" fill="#b01e38"/>
       <circle cx="13" cy="46" r="2.5" fill="#d9a441"/><circle cx="67" cy="46" r="2.5" fill="#d9a441"/>
     </svg>
-    <p id="note">Seven locks, one vault. Start at the bottom branches and work up. Ace is on the ceiling again. Ignore him.</p>
+    <p id="note">Seven locks, one vault. Find a card, scan it on both phones, and bring your partner. Ace is on the ceiling again. Ignore him.</p>
   </aside>
+</main>
+
+<main id="job" hidden>
+  <nav><button type="button" id="back" class="small">Back to the tree</button><button type="button" id="mute" class="small"></button></nav>
+  <h1 id="job-title"></h1>
+  <div id="job-body"></div>
+  <button type="button" id="rescue" class="small">Enter Dad’s code</button>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <h2 id="sheet-title"></h2>
-  <p id="sheet-agent"></p>
   <p id="sheet-text"></p>
-  <button type="button" id="sheet-close">Back to the tree</button>
+  <form id="sheet-form">
+    <label for="sheet-code">Card won’t scan? Type its code.</label>
+    <input id="sheet-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <p id="sheet-status" aria-live="polite"></p>
+    <button class="btn">Try this code</button>
+  </form>
+  <button type="button" id="sheet-close" class="btn plain">Back</button>
 </dialog>
 <noscript>This job needs JavaScript turned on.</noscript>
 </body>

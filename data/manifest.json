@@ -1,12 +1,11 @@
 {
-  "agents": { "north": "Agent North", "pole": "Agent Pole", "both": "Both agents" },
   "jobs": [
-    { "id": "laser",   "name": "Laser Grid",         "agent": "north", "x": 20, "y": 78 },
-    { "id": "grid",    "name": "The Floor Plan",     "agent": "north", "x": 30, "y": 59 },
-    { "id": "carol",   "name": "Intercepted Carol",  "agent": "north", "x": 39, "y": 41 },
-    { "id": "safe",    "name": "Crack the Safe",     "agent": "pole",  "x": 80, "y": 78 },
-    { "id": "letter",  "name": "Letter to the Boss", "agent": "pole",  "x": 70, "y": 59 },
-    { "id": "loot",    "name": "Sort the Loot",      "agent": "pole",  "x": 61, "y": 41 },
-    { "id": "keys",    "name": "Two Keys",           "agent": "both",  "x": 50, "y": 23 }
+    { "id": "camera",    "name": "Security Camera",      "color": "berry", "x": 20, "y": 79 },
+    { "id": "loot",      "name": "Sort the Loot",        "color": "ice",   "x": 50, "y": 82 },
+    { "id": "control",   "name": "Mission Control",      "color": "berry", "x": 80, "y": 79 },
+    { "id": "shaft",     "name": "Laser Shaft",          "color": "ice",   "x": 68, "y": 59 },
+    { "id": "disguise",  "name": "The Disguise",         "color": "berry", "x": 32, "y": 59 },
+    { "id": "buttons",   "name": "Two Buttons",          "color": "ice",   "x": 50, "y": 42 },
+    { "id": "fruitcake", "name": "Defuse the Fruitcake", "color": "cream", "x": 50, "y": 23 }
   ]
 }
