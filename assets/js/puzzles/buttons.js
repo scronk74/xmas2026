@@ -19,13 +19,13 @@ export function play(el, ctx) {
       if (typed.length === want.length) { sfx.good(); s.round++; save(); render(); }
     }, 'pad-btn'); b.setAttribute('aria-label', FACES[i]); return b; }));
     const flash = async (k) => {
-      if (busy) return; busy = true; st.say('Call these out to your partner.');
+      if (busy) return; busy = true; st.say(`This is your partner’s pattern ${k + 1}, not yours. Read it out.`);
       for (const i of rounds[k].patterns[1 - s.role]) { if (me !== turn || !el.isConnected) return; pads.children[i].classList.add('lit'); sfx.bell(i); await wait(620); pads.children[i].classList.remove('lit'); await wait(230); }
       busy = false; typed = []; show();
     };
     el.replaceChildren(h('h2', { textContent: `Your pattern ${s.round + 1} of ${rounds.length}` }),
-      p(`Your partner’s phone knows your pattern, and yours knows theirs. Listen, then tap it in${r.backwards ? ' backwards' : ''}.`), dots, pads, st.el,
-      p('Show me my partner’s pattern:'), h('div', { className: 'chips' }, ...rounds.map((x, k) => btn(`Number ${k + 1}`, () => flash(k), 'chip'))), hint.button);
+      p(`Ask your partner to play your pattern ${s.round + 1} on their phone and read it out. ${r.backwards ? 'They read it forwards. You tap it in backwards.' : 'Then tap it in here.'}`), dots, pads, st.el,
+      p('When your partner asks, play one of their patterns and read it out. These aren’t yours:'), h('div', { className: 'chips' }, ...rounds.map((x, k) => btn(`Number ${k + 1}`, () => flash(k), 'chip'))), hint.button);
   }
 
   function together() {
@@ -55,7 +55,7 @@ export function play(el, ctx) {
 
   function render() {
     turn++;
-    if (s.role === null) return roles(el, 'Two buttons, one door', 'Each phone knows the other one’s pattern. Sit back to back and call them out.', ['I’m on the left button', 'I’m on the right button'], (r) => { s.role = r; save(); render(); });
+    if (s.role === null) return roles(el, 'Two buttons, one door', 'Each phone knows the other one’s pattern. Sit back to back and call them out.', ['I’m on the left button', 'I’m on the right button'], ['the left button', 'the right button'], (r) => { s.role = r; save(); render(); });
     if (s.round < rounds.length) { patterns(); return ctx.skip(el, () => { s.round++; save(); render(); }); }
     if (!s.synced) { together(); return ctx.skip(el, () => { s.synced = true; save(); render(); }); }
     swap(el, { mine: s.role, theirs: 1 - s.role, intro: 'Perfect timing. Trade code phrases to open the door.', done: async () => { if (await ctx.check(finish)) ctx.reveal(); } });

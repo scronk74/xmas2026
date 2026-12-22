@@ -24,8 +24,8 @@ export function play(el, ctx) {
     el.replaceChildren(h('h2', { textContent: 'Fruitcake disposal manual' }), p('Ask what your partner sees, then tell them what to do. Mistakes cost 20 seconds.'),
       page('Wires', p('Use the first rule that fits. Count from the top.'), list('No red wires: cut the second wire.', 'The last wire is white: cut the last wire.', 'More than one green wire: cut the last green one.', 'Anything else: cut the first wire.')),
       page('Snowflakes', p('Only one column has all four of theirs. Press them in that column’s order, top to bottom.'), h('div', { className: 'columns' }, ...COLUMNS.map((c) => h('div', {}, ...c.map((x) => h('span', { textContent: `${x}\uFE0E` })))))),
-      page('The big button', p('If it says “Slice”, tap it and let go right away.'), p('If it says anything else, hold it down. A light comes on. Let go when the clock shows this number anywhere:'), h('ul', {}, ...Object.entries(RELEASE).map(([c, n]) => h('li', { textContent: `${cap(c)} light: ${n}` })))),
-      page('The candle', p('It flickers in threes, short or long, over and over. Set the dial to match.'), h('ul', {}, ...CANDLES.map(([c, n]) => h('li', { textContent: `${[...c].map((x) => (x === '.' ? 'short' : 'long')).join(', ')}: ${n}` })))),
+      page('The big button', p('Ask what their button says. If it’s “Slice”, they tap it and let go right away.'), p('If it’s anything else, they hold it down and a light comes on. They let go when their clock shows this number anywhere:'), h('ul', {}, ...Object.entries(RELEASE).map(([c, n]) => h('li', { textContent: `${cap(c)} light: ${n}` })))),
+      page('The candle', p('Their candle flickers in threes, short or long, over and over. Find their pattern, then tell them the number to set on the dial.'), h('ul', {}, ...CANDLES.map(([c, n]) => h('li', { textContent: `${[...c].map((x) => (x === '.' ? 'short' : 'long')).join(', ')}: ${n}` })))),
       box);
   }
 
@@ -61,7 +61,7 @@ export function play(el, ctx) {
 
     const hint = hinter([() => 'Do them in any order. If one’s going badly, move on.', () => { left += 45; show(); return 'I slowed the clock. Forty-five extra seconds. You owe me.'; }], st.say, 90);
     show();
-    el.replaceChildren(h('div', { className: 'clockbar' }, clock, st.el), wBox, fBox, bBox, cBox, hint.button);
+    el.replaceChildren(h('div', { className: 'clockbar' }, clock, st.el), p('Only your partner knows the rules. Tell them what you see before you touch anything.'), wBox, fBox, bBox, cBox, hint.button);
     timer = setInterval(() => {
       if (me !== run || !el.isConnected) return clearInterval(timer);
       left--; show(); if (left % 2 === 0 || left < 20) sfx.tick();
@@ -78,7 +78,7 @@ export function play(el, ctx) {
   }
 
   function render() {
-    if (s.role === null) return roles(el, 'It’s ticking', 'One phone has the fruitcake. The other has the manual. Don’t look at each other’s screens. The clock starts as soon as the cake phone taps.', ['I’ll defuse the fruitcake', 'I’ll read the manual'], (r) => { s.role = r; save(); render(); });
+    if (s.role === null) return roles(el, 'It’s ticking', 'One phone has the fruitcake. The other has the manual. Don’t look at each other’s screens. The clock starts when the cake phone taps “Go”.', ['I’ll defuse the fruitcake', 'I’ll read the manual'], ['defusing the fruitcake', 'reading the manual'], (r) => { s.role = r; save(); render(); });
     if (s.role === 1) return manual();
     if (s.defused) return swap(el, { mine: 6, intro: 'It’s safe. Nobody has to eat it. Make sure your partner taps the phrase, then tap below.', done: win });
     cake();

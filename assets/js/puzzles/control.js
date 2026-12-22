@@ -29,7 +29,7 @@ export function play(el, ctx) {
     if (hintStep !== s.step) { hintStep = s.step; hint = hinter([() => 'Thick red lasers are on. Dashed ones are off, but every move flips them.', () => 'If a laser’s in the way, tell your runner to freeze for a beat. Some never switch off, so go around.', () => `Your runner needs the ${rooms[step.target].name}.`], (t) => { const e = el.querySelector('.status'); if (e) e.textContent = t; }); }
     const kids = [h('h2', { textContent: 'You’re Control' })];
     if (arrived) {
-      kids.push(p(`Your runner is in the ${rooms[s.at].name}. There should be a card on the wall. Which symbol is on it?`),
+      kids.push(p(`Your runner is in the ${rooms[s.at].name}. Ask them: which symbol is on the card on the wall?`),
         h('div', { className: 'loot' }, ...mix([...symbols]).map((y) => btn(y, () => {
           if (s.at === step.target && y === rooms[s.at].symbol) { sfx.good(); s.passed = true; save(); return render(); }
           sfx.bad(); again(s.at === step.target ? 'Wrong symbol. Ask them to look again.' : 'Nothing happens. Is this the room your runner was sent to?');
@@ -52,13 +52,13 @@ export function play(el, ctx) {
     input.setAttribute('aria-label', 'The number');
     const form = h('form', {}, input, h('button', { className: 'btn', textContent: 'Send the number' }));
     form.onsubmit = (e) => { e.preventDefault(); if (input.value.trim() === String(step.count.a)) { sfx.good(); s.passed = true; save(); render(); } else { sfx.bad(); st.say('That’s not what our records say. Recount.'); } };
-    el.replaceChildren(h('h2', { textContent: 'You’re Control' }), p('Send your runner to find this out:'), p(step.count.q, 'phrase'), form, st.el, ...(practice ? [p(`Practice version: the answer is ${step.count.a}.`)] : []));
+    el.replaceChildren(h('h2', { textContent: 'You’re Control' }), p('You stay put. Send your runner to find this out and tell you:'), p(step.count.q, 'phrase'), form, st.el, ...(practice ? [p(`Practice version: the answer is ${step.count.a}.`)] : []));
     skip();
   }
 
   function runner(step) {
     const box = h('div'), kids = [h('h2', { textContent: 'You’re the runner' })];
-    if (step.count) kids.push(p('Control needs something counted. Ask what, then go.'));
+    if (step.count) kids.push(p('Control’s phone has something for you to count. Ask what it is, go and count it, then tell them the number.'));
     else {
       kids.push(p('Get to this room:'), p(rooms[step.target].name, 'phrase'), p(`${step.start !== undefined ? `Start in the ${rooms[step.start].name}. ` : ''}Lasers are everywhere and you can’t see them. Tell Control where you’re headed, then only move when they say so. Read out the symbol you find there.`));
       if (practice) { const b = btn('Practice version: no cards taped up? Peek', () => { b.textContent = `The card here shows ${rooms[step.target].symbol}`; }, 'btn plain'); kids.push(b); }
@@ -70,7 +70,7 @@ export function play(el, ctx) {
 
   const skip = () => ctx.skip(el, next);
   function render() {
-    if (s.role === null) return roles(el, 'Split up', 'One of you runs the house. The other stays put with the map. Call each other on speaker, or just shout. You’ll trade places halfway.', ['I’ll be Control first', 'I’ll run first'], (r) => { s.role = r; save(); render(); });
+    if (s.role === null) return roles(el, 'Split up', 'One of you runs the house. The other stays put with the map. Call each other on speaker, or just shout. You’ll trade places halfway.', ['I’ll be Control first', 'I’ll run first'], ['Control to start', 'the runner to start'], (r) => { s.role = r; save(); render(); });
     const step = steps[s.step];
     if (!step) return swap(el, { mine: 4 + s.role, theirs: 5 - s.role, intro: 'Everyone’s back in one piece. Trade code phrases to finish.', done: async () => { if (await ctx.check(finish)) { sfx.win(); ctx.reveal(); } } });
     if (step.by !== s.role) return runner(step);

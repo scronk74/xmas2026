@@ -51,18 +51,23 @@ export function makeKit(getSound) {
     return { el: e, say: (t) => { e.textContent = t; } };
   };
 
-  function roles(el, title, text, labels, pick) {
-    el.replaceChildren(h('h2', { textContent: title }), p(text), ...labels.map((l, i) => btn(l, () => { sfx.click(); pick(i); })));
+  // names: what each of the two roles is called. Both phones confirm out loud, because they can't check each other.
+  function roles(el, title, text, labels, names, pick) {
+    const confirm = (i) => {
+      el.replaceChildren(h('h2', { textContent: `You’re ${names[i]}` }), p(`Say that out loud. Your partner should be ${names[1 - i]}. If you both picked the same one, one of you has to switch.`),
+        btn('We picked different ones. Go', () => { sfx.click(); pick(i); }), btn(`Switch: I’ll be ${names[1 - i]}`, () => confirm(1 - i), 'btn plain'));
+    };
+    el.replaceChildren(h('h2', { textContent: title }), p(text), ...labels.map((l, i) => btn(l, () => { sfx.click(); if (names[i]) confirm(i); else pick(i); })));
   }
 
   // "Say mine, tap yours". Pass mine or theirs as null to do only one side.
   function swap(el, { mine = null, theirs = null, intro, done }) {
     const st = status(), kids = [p(intro)];
-    if (mine !== null) kids.push(p('Say this out loud:'), p(PHRASES[mine], 'phrase'));
+    if (mine !== null) kids.push(p(theirs === null ? 'Say this out loud:' : 'First, say this out loud and wait until your partner has tapped it:'), p(PHRASES[mine], 'phrase'));
     if (theirs === null) kids.push(btn('They’ve got it', done));
     else {
       const base = theirs - (theirs % 4);
-      kids.push(p('Tap the code phrase your partner says:'), st.el, ...PHRASES.slice(base, base + 4).map((t, i) => btn(t, () => {
+      kids.push(p(mine === null ? 'Tap the code phrase your partner says:' : 'Then tap the code phrase your partner says:'), st.el, ...PHRASES.slice(base, base + 4).map((t, i) => btn(t, () => {
         if (base + i === theirs) { sfx.good(); done(); } else { sfx.bad(); st.say('That’s not it. Ask them to say it again.'); }
       }, 'btn plain')));
     }

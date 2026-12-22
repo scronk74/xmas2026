@@ -50,6 +50,7 @@ game('camera', 'every question matches the other camera', ({ rounds }) => {
   for (const r of rounds) r.questions.forEach((set, role) => set.forEach((q) => {
     assert.ok(q.options.includes(q.a)); assert.equal(new Set(q.options).size, 4);
     const cam = r.cams[1 - role], n = q.q.match(/^How many (\S+)/);
+    assert.ok(q.q.includes(`camera ${2 - role}`), `question names the partner’s camera: ${q.q}`);
     if (n) assert.equal(String(cam.props.filter((o) => o.e === n[1]).length), q.a);
   }));
 });
@@ -66,6 +67,7 @@ game('control', 'every room can be reached', ({ rooms, doors, steps }) => {
     assert.ok(seen.has(st.target) && st.target !== st.start);
   }
 });
+game('control', 'counting questions say where to look', ({ steps }) => { for (const st of steps) if (st.count) assert.ok(!/\b(this|that|here|there)\b/i.test(st.count.q), st.count.q); });
 game('shaft', 'rooms solve, and don’t start solved', ({ rooms }) => { for (const r of rooms) { assert.ok(solved(r, r.solution)); assert.ok(!solved(r, r.initial)); } });
 test('fruitcake: the manual has one answer for every cake', () => {
   assert.equal(wireToCut(['gold', 'green', 'white', 'gold']), 1); assert.equal(wireToCut(['red', 'green', 'white']), 2);

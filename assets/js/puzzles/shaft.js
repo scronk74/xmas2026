@@ -43,7 +43,7 @@ export function play(el, ctx) {
         (k) => { if (s.mirrors[k] === undefined) return; s.mirrors[k] ^= 1; sfx.click(); save(); draw(); }));
     };
     draw();
-    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the mirrors` }), p('Tap mirrors to turn them. Your partner knows which squares the laser has to cross and which ones will set off the alarm.'), holder, st.el,
+    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the mirrors` }), p('You can’t see the sensors or traps, so ask your partner which squares they’re on. Tap mirrors to turn them, then fire.'), holder, st.el,
       btn('Fire', () => { if (solved(room, s.mirrors)) { sfx.zap(); sfx.good(); s.fired = true; save(); return render(); } sfx.bad(); hint.miss(); const c = trace(room.enter, s.mirrors).cells, n = room.sensors.filter((x) => c.includes(x)).length; st.say(`${n} of ${room.sensors.length} sensors lit${room.traps.some((x) => c.includes(x)) ? ', and you’re crossing a trap' : ''}.`); }), hint.button);
   }
 
@@ -51,7 +51,7 @@ export function play(el, ctx) {
     const marks = room.sensors.map((k) => { const [x, y] = at(k); return `<circle cx="${x}" cy="${y}" r="17" fill="#d9a441"/>`; }).join('') + room.traps.map((k) => { const [x, y] = at(k); return `<path d="M${x - 13} ${y - 13}l26 26M${x + 13} ${y - 13}l-26 26" stroke="#ff4766" stroke-width="6"/>`; }).join('');
     const box = h('div');
     swap(box, { theirs: s.step, intro: 'Your partner gets a code phrase when it works.', done: next });
-    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the blueprint` }), p('Gold circles are sensors. The laser has to cross every one. Red crosses are traps, and it can’t touch any. Call them out, like “B3 is a sensor.”'), grid(marks), box);
+    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the blueprint` }), p('Your partner can’t see any of this. Call it out, like “B3 is a sensor.” Gold circles are sensors, and their laser has to cross every one. Red crosses are traps, and it can’t touch any.'), grid(marks), box);
   }
 
   function drop() {
@@ -96,7 +96,7 @@ export function play(el, ctx) {
 
   function render() {
     stop();
-    if (s.role === null) return roles(el, 'Get through the laser room', 'One of you turns mirrors. The other has the blueprint. Then you trade.', ['I’ll turn the mirrors first', 'I’ll read the blueprint first'], (r) => { s.role = r; save(); render(); });
+    if (s.role === null) return roles(el, 'Get through the laser room', 'One of you turns mirrors. The other has the blueprint. Then you trade.', ['I’ll turn the mirrors first', 'I’ll read the blueprint first'], ['on mirrors to start', 'on the blueprint to start'], (r) => { s.role = r; save(); render(); });
     const room = rooms[s.step];
     if (room) {
       if (s.step % 2 !== s.role) spotter(room);

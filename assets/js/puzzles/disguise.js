@@ -83,11 +83,8 @@ export function play(el, ctx) {
   const hintButton = (fn) => { const x = ctx.kit.hinter([fn], say, 90); miss = x.miss; return x.button; };
 
   function chooseRole() {
-    const pick = (role) => () => { s.role = role; startRound(); };
-    el.replaceChildren(
-      h('h2', { textContent: 'Who’s doing what?' }),
-      h('p', { textContent: 'You need both phones. Sit back to back: no peeking. Each of you taps a different button, and you’ll swap after the first face.' }),
-      button('I’ll describe first', pick(0)), button('I’ll build first', pick(1)));
+    ctx.kit.roles(el, 'Who’s doing what?', 'You need both phones. Sit back to back: no peeking. Each of you taps a different button, and you’ll swap after the first face.',
+      ['I’ll describe first', 'I’ll build first'], ['describing first', 'building first'], (role) => { s.role = role; startRound(); });
   }
 
   function describeView(t) {
@@ -96,7 +93,7 @@ export function play(el, ctx) {
     if (t.banned) box.append(h('p', { className: 'banned', textContent: `Banned words: ${t.banned.join(', ')}. Say one and your partner gets to gloat.` }));
     if (s.heard) box.append(h('p', { textContent: 'Your partner matched this one.' }));
     else {
-      box.append(h('p', { textContent: 'Describe this elf out loud. When your partner matches it, they’ll get a code phrase. Tap the one they say.' }), status());
+      box.append(h('p', { textContent: 'Describe this elf out loud. Left and right mean as you look at the screen. When your partner matches it, they’ll get a code phrase. Tap the one they say.' }), status());
       PHRASES.forEach((p, i) => box.append(button(p, () => {
         if (i !== t.in) return say('That’s not the phrase. Ask them to say it again.');
         s.heard = true; message = ''; if (!s.built) s.tab = 'build'; save(); next();
@@ -115,6 +112,7 @@ export function play(el, ctx) {
       if (s.heard) box.append(button('They’ve got it', next));
       return box;
     }
+    box.prepend(h('p', { textContent: 'This elf is wrong. Ask what your partner’s elf looks like, then change yours to match. Left and right mean as you look at the screen.' }));
     const tabs = h('div', { className: 'chips' }), options = h('div', { className: 'options' });
     const showOptions = () => {
       options.replaceChildren(...PARTS[part].v.map((_, i) => {

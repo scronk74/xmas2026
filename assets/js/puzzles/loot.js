@@ -50,7 +50,7 @@ export function play(el, ctx) {
   }
 
   function render() {
-    if (s.role === null) return roles(el, 'The labels got wet', 'Sixteen ornaments, all mixed up. Each phone can read only half of them.', ['I’m agent one', 'I’m agent two', 'We only have one phone'], (r) => { s.role = r; save(); render(); });
+    if (s.role === null) return roles(el, 'The labels got wet', 'Sixteen ornaments, all mixed up. Each phone can read only half of them.', ['I’m agent one', 'I’m agent two', 'We only have one phone'], ['agent one', 'agent two'], (r) => { s.role = r; save(); render(); });
     if (s.found.length === 4) return word();
     board();
     ctx.skip(el, () => { s.found.push(groups.findIndex((_, i) => !s.found.includes(i))); sel = []; save(); render(); });
