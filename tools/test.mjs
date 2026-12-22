@@ -41,6 +41,9 @@ if (secret.jobs.disguise) test('disguise: exactly one suspect fits', () => {
     for (const k of keys) assert.ok(PARTS[k].v[f[k]], `${k} ${f[k]} exists`);
   const [a, b] = rounds.at(-1).faces, shared = keys.filter((k) => a[k] === b[k]);
   assert.equal(shared.length, 3);
+  // Parts that aren't shared mustn't look shared: bent or tall hats, mustaches or full beards, bow ties or scarves.
+  const looks = { hat: (i) => i > 2, beard: (i) => i > 3, neck: (i) => i > 1 };
+  for (const k in looks) assert.ok(a[k] === b[k] || looks[k](a[k]) !== looks[k](b[k]), `${k} looks alike but isn’t shared`);
   const fits = suspects.filter((s) => shared.every((k) => s.face[k] === a[k]));
   assert.deepEqual(fits.map((s) => s.name), answers);
 });

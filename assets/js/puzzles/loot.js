@@ -13,7 +13,7 @@ export function play(el, ctx) {
     const hint = hinter([() => `One group is “${groups[next()].name}”.`, () => `${groups[next()].words.slice(0, 2).join(' and ')} go together.`, () => `${groups[next()].words.slice(0, 3).join(', ')}. You can find the fourth.`], st.say);
     const grid = h('div', { className: 'loot' }, ...left.map((w) => {
       const n = order.indexOf(w) + 1, b = btn('', () => {
-        sfx.click();
+        sfx.click(); st.say('');
         sel = sel.includes(w) ? sel.filter((x) => x !== w) : sel.length < 4 ? [...sel, w] : sel;
         b.setAttribute('aria-pressed', sel.includes(w)); go.disabled = sel.length !== 4;
       }, 'bauble');

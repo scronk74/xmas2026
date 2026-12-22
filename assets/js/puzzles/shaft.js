@@ -47,7 +47,7 @@ export function play(el, ctx) {
       const beam = Object.entries(s.marks).map(([k, m]) => (m === 1 ? sensor(k) : trap(k))).join('') + start(room.enter) + `<polyline points="${pts.map(([x, y]) => `${49 + x * 56},${49 + y * 56}`).join(' ')}" fill="none" stroke="#ff4766" stroke-width="4" pointer-events="none"/>`;
       holder.replaceChildren(grid(beam + Object.entries(s.mirrors).map(([k, m]) => { const [x, y] = at(k), d = m ? 1 : -1; return `<path d="M${x - 18} ${y - 18 * d}L${x + 18} ${y + 18 * d}" stroke="#a9d3d6" stroke-width="7" stroke-linecap="round" pointer-events="none"/>`; }).join(''),
         (k) => {
-          if (s.mirrors[k] !== undefined) s.mirrors[k] ^= 1;
+          if (s.mirrors[k] !== undefined) { s.mirrors[k] ^= 1; if (st.el.textContent) st.say('Mirror turned. Tap Fire to test it.'); }
           else { s.marks[k] = ((s.marks[k] ?? 0) + 1) % 3; if (!s.marks[k]) delete s.marks[k]; }
           sfx.click(); save(); draw();
         }));

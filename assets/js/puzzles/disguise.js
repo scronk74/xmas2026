@@ -10,28 +10,29 @@ const trim = `<rect x="40" y="76" width="120" height="17" rx="8" fill="${CREAM}"
 const bent = (c) => shape('M48 84Q58 26 146 22 168 24 172 54 146 42 140 50L152 84z', c) + trim;
 const tall = (c, deco = '') => shape('M48 84L100 6 152 84z', c) + deco + trim;
 const bell = (x, y) => dot(x, y, 9, BRASS) + line(`M${x - 5} ${y + 2}h10`, 2);
-const stripes = `<path d="M81 35L119 35 128 48 72 48zM61 65L139 65 147 77 53 77z" fill="${CREAM}"/>`;
+const stripes = `<path d="M85 28L115 28 121 38 79 38zM69 52L131 52 138 63 62 63z" fill="${CREAM}"/>`;
 const ear = shape('M52 112L10 84 26 128 54 140z', SKIN) + shape('M46 116L22 98 32 124 47 131z', '#d99a72');
 const droop = shape('M52 114L8 138 28 146 54 142z', SKIN) + shape('M46 121L22 137 32 140 47 136z', '#d99a72');
 const stub = dot(48, 126, 15, SKIN) + dot(47, 126, 8, '#d99a72');
-const ring = `<circle cx="27" cy="137" r="7" fill="none" stroke="${BRASS}" stroke-width="4"/>`;
-const eye = dot(78, 122, 6, INK);
+const ring = `<circle cx="25" cy="140" r="10" fill="none" stroke="${BRASS}" stroke-width="5"/>`;
+const eye = dot(78, 122, 8, INK);
 const lens = `<circle cx="78" cy="122" r="17" fill="#fff8" stroke="${INK}" stroke-width="4"/>`;
 const square = `<rect x="60" y="108" width="35" height="28" rx="3" fill="#fff8" stroke="${INK}" stroke-width="4"/>`;
+const NOSE = '#d07a50', pointy = shape('M96 120L108 120 106 153 62 146z', NOSE);
 const smile = line('M84 165Q100 176 116 165', 4);
 const curlUp = shape('M100 152Q80 146 66 158 52 164 52 150 40 160 50 170 72 178 100 162z', HAIR);
 const curlDown = shape('M100 150Q78 148 66 160 60 172 52 170 56 182 70 176 82 166 100 163z', HAIR);
-const goatee = shape('M88 174Q100 180 112 174L100 200z', HAIR);
+const goatee = shape('M82 173Q100 182 118 173L100 208z', HAIR);
 const bow = (c) => shape('M100 206L64 190 64 226zM100 206L136 190 136 226z', c) + dot(100, 207, 9, c);
 const scarf = (c) => `<rect x="58" y="192" width="84" height="21" rx="10" fill="${c}"/>`;
 const tail = (c) => shape('M66 204L90 206 84 240 60 238z', c) + line('M62 230L86 232', 3, CREAM);
 
 export const PARTS = {
-  hat:   { name: 'Hat', box: '36 0 140 98', v: [bent(RED) + dot(172, 56, 10, CREAM), flip(bent(RED) + dot(172, 56, 10, CREAM)), bent(RED) + bell(172, 58), tall(GREEN, dot(100, 9, 10, CREAM)), tall(GREEN, stripes + dot(100, 9, 10, CREAM)), tall(GREEN, bell(100, 10))] },
+  hat:   { name: 'Hat', box: '10 0 180 98', v: [bent(RED) + dot(172, 56, 10, CREAM), flip(bent(RED) + dot(172, 56, 10, CREAM)), bent(RED) + bell(172, 58), tall(GREEN, dot(100, 9, 10, CREAM)), tall(GREEN, stripes + dot(100, 9, 10, CREAM)), tall(GREEN, bell(100, 10))] },
   ears:  { name: 'Ears', box: '4 76 192 76', v: [both(ear), both(droop), both(stub), both(ear) + ring, both(ear) + flip(ring), both(droop) + both(`<g transform="translate(-10 12)">${ring}</g>`)] },
   brows: { name: 'Eyebrows', box: '54 88 92 28', v: [both(line('M66 103H91', 7, HAIR)), both(line('M64 97L91 106', 7, HAIR)), both(line('M64 106L91 97', 7, HAIR)), both(line('M64 106Q78 92 92 104', 5, HAIR)), line('M64 106Q78 90 92 100', 5, HAIR) + flip(line('M66 107H91', 6, HAIR)), line('M66 107H91', 6, HAIR) + flip(line('M64 106Q78 90 92 100', 5, HAIR))] },
-  eyes:  { name: 'Eyes', box: '54 100 92 44', v: [both(eye), line('M70 123Q78 115 86 123', 4) + flip(eye), eye + flip(line('M70 123Q78 115 86 123', 4)), both(eye + lens) + line('M95 120h10', 4), both(eye + square) + line('M95 120h10', 4), both(shape('M67 121h22a11 11 0 0 1-22 0z', '#fff') + dot(78, 125, 4, INK) + line('M66 120h24', 4))] },
-  nose:  { name: 'Nose', box: '70 118 60 44', v: [dot(100, 143, 7, '#dd8f68'), dot(100, 143, 12, '#dd8f68'), dot(100, 143, 12, '#cf3a45') + dot(96, 139, 3, '#fff9'), shape('M96 122L106 122 104 151 78 148z', '#dd8f68'), flip(shape('M96 122L106 122 104 151 78 148z', '#dd8f68')), shape('M100 122L117 150H83z', '#dd8f68')] },
+  eyes:  { name: 'Eyes', box: '54 100 92 44', v: [both(eye), line('M67 125Q78 113 89 125', 5) + flip(eye), eye + flip(line('M67 125Q78 113 89 125', 5)), both(eye + lens) + line('M95 120h10', 4), both(eye + square) + line('M95 120h10', 4), both(shape('M67 121h22a11 11 0 0 1-22 0z', '#fff') + dot(78, 125, 4, INK) + line('M66 120h24', 4))] },
+  nose:  { name: 'Nose', box: '58 112 84 54', v: [dot(100, 144, 7, NOSE), `<ellipse cx="100" cy="137" rx="10" ry="23" fill="${NOSE}"/>`, dot(100, 143, 14, '#cf3a45') + dot(95, 138, 4, '#fff9'), pointy, flip(pointy), `<ellipse cx="100" cy="144" rx="21" ry="13" fill="${NOSE}"/>` + both(dot(92, 145, 4, INK))] },
   beard: { name: 'Mustache and beard', box: '36 140 128 70', v: [smile + both(curlUp), smile + both(curlDown), smile + both(curlUp) + goatee, smile + both(curlDown) + goatee, shape('M50 140Q54 160 72 158 100 148 128 158 146 160 150 140 150 180 100 218 50 180 50 140z', HAIR) + smile, shape('M50 140Q54 160 72 158 100 148 128 158 146 160 150 140 152 172 138 194L124 186 112 206 100 190 88 206 76 186 62 194Q48 172 50 140z', HAIR) + smile] },
   neck:  { name: 'Neckwear', box: '40 184 120 56', v: [bow(RED), bow(RED) + dot(78, 201, 4, CREAM) + dot(76, 214, 4, CREAM) + dot(122, 201, 4, CREAM) + dot(124, 214, 4, CREAM), scarf(RED) + tail(RED), scarf(RED) + flip(tail(RED)), scarf(GREEN) + tail(GREEN), scarf(GREEN) + flip(tail(GREEN))] },
 };
@@ -116,7 +117,7 @@ export function play(el, ctx) {
     const tabs = h('div', { className: 'chips' }), options = h('div', { className: 'options' });
     const showOptions = () => {
       options.replaceChildren(...PARTS[part].v.map((_, i) => {
-        const b = h('button', { type: 'button', innerHTML: chip(part, i), onclick: () => { s.face[part] = i; save(); redraw(); showOptions(); } });
+        const b = h('button', { type: 'button', innerHTML: chip(part, i), onclick: () => { if (s.face[part] !== i && message) say('Changed. Tap “Check the disguise” to see if it matches.'); s.face[part] = i; save(); redraw(); showOptions(); } });
         b.setAttribute('aria-label', `${PARTS[part].name} ${i + 1}`); b.setAttribute('aria-pressed', s.face[part] === i);
         return b;
       }));
@@ -129,7 +130,7 @@ export function play(el, ctx) {
       button('Check the disguise', () => {
         const n = wrong().length;
         if (!n) { ctx.kit.sfx.good(); s.built = true; message = ''; save(); return render(); }
-        miss(); ctx.kit.sfx.click(); say(`${t.parts.length - n} of ${t.parts.length} parts are right. Keep talking.`);
+        miss(); ctx.kit.sfx.click(); say(`${t.parts.length - n} of ${t.parts.length} parts are right. ${n === 1 ? `Only the ${PARTS[wrong()[0]].name.toLowerCase()} ${/s$/.test(PARTS[wrong()[0]].name) ? 'are' : 'is'} off.` : 'Keep talking.'}`);
       }),
       hintButton(() => {
         const k = wrong()[0];
@@ -155,10 +156,10 @@ export function play(el, ctx) {
       say(`${who.name}: “ME? I have an alibi and a lawyer.” Not your impostor.`);
     }, 'btn');
     const mark = () => { [...grid.children].forEach((c, i) => c.setAttribute('aria-pressed', i === s.picked)); if (s.picked !== null) accuse.textContent = `Accuse ${suspects[s.picked].name}`; };
-    suspects.forEach((x, i) => grid.append(h('button', { type: 'button', innerHTML: `${drawFace(x.face, '')}<b>${x.name}</b>`, onclick: () => { s.picked = i; save(); mark(); } })));
+    suspects.forEach((x, i) => grid.append(h('button', { type: 'button', innerHTML: `${drawFace(x.face, '')}<b>${x.name}</b>`, onclick: () => { s.picked = i; say(''); save(); mark(); } })));
     mark();
     el.replaceChildren(h('h2', { textContent: 'One of these is Ace' }),
-      h('p', { textContent: 'Your last two disguises share exactly three features. Only one suspect has all three. Agree on it, then both accuse.' }),
+      h('p', { textContent: 'Your last two disguises match in exactly three places. Check the hat, ears, eyebrows, eyes, nose, beard and neckwear. Only one suspect has all three matching parts. Agree on it, then both accuse.' }),
       refs, grid, h('div', { className: 'accuse' }, status(), accuse),
       hintButton(() => `Both disguises have the same ${PARTS[shared[hints++ % 3]].name.toLowerCase()}.`));
     if (ctx.admin) el.append(h('p', { textContent: `Admin: shared parts are ${shared.join(', ')}.` }));
