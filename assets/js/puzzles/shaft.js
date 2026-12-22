@@ -17,9 +17,9 @@ const L = 'ABCDE';
 
 export function play(el, ctx) {
   const { h, btn, p, sfx, hinter, status, roles, swap } = ctx.kit, { rooms, bars, finish } = ctx.data;
-  const s = { role: null, step: 0, mirrors: null, fired: false, dropped: false, ...ctx.saved };
+  const s = { role: null, step: 0, mirrors: null, marks: {}, fired: false, dropped: false, ...ctx.saved };
   const save = () => ctx.save(s);
-  const next = () => { s.step++; s.mirrors = null; s.fired = false; save(); render(); };
+  const next = () => { s.step++; s.mirrors = null; s.marks = {}; s.fired = false; save(); render(); };
   let stop = () => {};
 
   function grid(inner, onTap) {
@@ -31,27 +31,37 @@ export function play(el, ctx) {
   }
   const at = (k) => k.split(',').map((n) => 49 + n * 56);
 
+  const name = (k) => `${L[k[0]]}${+k[2] + 1}`, names = (a) => a.map(name).join(', ');
+  const sensor = (k) => { const [x, y] = at(k); return `<circle cx="${x}" cy="${y}" r="17" fill="#d9a441" pointer-events="none"/>`; };
+  const trap = (k) => { const [x, y] = at(k); return `<path d="M${x - 13} ${y - 13}l26 26M${x + 13} ${y - 13}l-26 26" stroke="#ff4766" stroke-width="6" pointer-events="none"/>`; };
+  const start = (row) => `<path d="M22 ${37 + row * 56}l15 12-15 12z" fill="#f8e9cb" pointer-events="none"/>`;
+
   function shooter(room) {
-    s.mirrors ??= { ...room.initial };
+    s.mirrors = Object.fromEntries(Object.keys(room.initial).map((k) => [k, s.mirrors?.[k] ?? room.initial[k]]));
     const st = status();
-    const hint = hinter([() => 'Ask your partner for the sensors first. The traps only matter once you’re close.', ...[0, 1, 2].map(() => () => { const k = Object.keys(room.solution).find((m) => s.mirrors[m] !== room.solution[m]); if (!k) return 'It looks right to me. Fire.'; s.mirrors[k] = room.solution[k]; save(); draw(); return `I turned the mirror at ${L[k[0]]}${+k[2] + 1}. Leave that one alone.`; })], st.say);
+    const hint = hinter([() => 'Ask your partner for the sensors first. The traps only matter once you’re close.', ...[0, 1, 2].map(() => () => { const k = Object.keys(room.solution).find((m) => s.mirrors[m] !== room.solution[m]); if (!k) return 'It looks right to me. Fire.'; s.mirrors[k] = room.solution[k]; save(); draw(); return `I turned the mirror at ${name(k)}. Leave that one alone.`; })], st.say);
     const holder = h('div');
     const draw = () => {
-      const { pts } = trace(room.enter, s.mirrors);
-      const beam = `<polyline points="${pts.map(([x, y]) => `${49 + x * 56},${49 + y * 56}`).join(' ')}" fill="none" stroke="#ff4766" stroke-width="4" pointer-events="none"/>`;
+      const { pts } = trace(room.enter, s.mirrors), [[px, py], [qx, qy]] = pts.slice(-2);
+      pts[pts.length - 1] = [(px + qx) / 2, (py + qy) / 2]; // stop at the wall, not over the labels
+      const beam = Object.entries(s.marks).map(([k, m]) => (m === 1 ? sensor(k) : trap(k))).join('') + start(room.enter) + `<polyline points="${pts.map(([x, y]) => `${49 + x * 56},${49 + y * 56}`).join(' ')}" fill="none" stroke="#ff4766" stroke-width="4" pointer-events="none"/>`;
       holder.replaceChildren(grid(beam + Object.entries(s.mirrors).map(([k, m]) => { const [x, y] = at(k), d = m ? 1 : -1; return `<path d="M${x - 18} ${y - 18 * d}L${x + 18} ${y + 18 * d}" stroke="#a9d3d6" stroke-width="7" stroke-linecap="round" pointer-events="none"/>`; }).join(''),
-        (k) => { if (s.mirrors[k] === undefined) return; s.mirrors[k] ^= 1; sfx.click(); save(); draw(); }));
+        (k) => {
+          if (s.mirrors[k] !== undefined) s.mirrors[k] ^= 1;
+          else { s.marks[k] = ((s.marks[k] ?? 0) + 1) % 3; if (!s.marks[k]) delete s.marks[k]; }
+          sfx.click(); save(); draw();
+        }));
     };
     draw();
-    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the mirrors` }), p('You can’t see the sensors or traps, so ask your partner which squares they’re on. Tap mirrors to turn them, then fire.'), holder, st.el,
-      btn('Fire', () => { if (solved(room, s.mirrors)) { sfx.zap(); sfx.good(); s.fired = true; save(); return render(); } sfx.bad(); hint.miss(); const c = trace(room.enter, s.mirrors).cells, n = room.sensors.filter((x) => c.includes(x)).length; st.say(`${n} of ${room.sensors.length} sensors lit${room.traps.some((x) => c.includes(x)) ? ', and you’re crossing a trap' : ''}.`); }), hint.button);
+    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the mirrors` }), p('Bend the laser through every sensor without touching a trap. Only your partner can see where those are, so ask.'), holder, p('The laser starts at the white arrow. Tap a mirror to turn it. Tap an empty square to mark it: once for a sensor, twice for a trap. You might not need every mirror.'), st.el,
+      btn('Fire', () => { if (solved(room, s.mirrors)) { sfx.zap(); sfx.good(); s.fired = true; save(); return render(); } sfx.bad(); hint.miss(); const c = trace(room.enter, s.mirrors).cells, lit = room.sensors.filter((x) => c.includes(x)), dark = room.sensors.filter((x) => !c.includes(x)), hit = room.traps.filter((x) => c.includes(x)); st.say(`${lit.length} of ${room.sensors.length} sensors lit.${dark.length ? ` Still dark: ${names(dark)}.` : ''}${hit.length ? ` You’re crossing a trap at ${names(hit)}.` : ''}`); }), hint.button);
   }
 
   function spotter(room) {
-    const marks = room.sensors.map((k) => { const [x, y] = at(k); return `<circle cx="${x}" cy="${y}" r="17" fill="#d9a441"/>`; }).join('') + room.traps.map((k) => { const [x, y] = at(k); return `<path d="M${x - 13} ${y - 13}l26 26M${x + 13} ${y - 13}l-26 26" stroke="#ff4766" stroke-width="6"/>`; }).join('');
+    const marks = room.sensors.map(sensor).join('') + room.traps.map(trap).join('') + start(room.enter);
     const box = h('div');
     swap(box, { theirs: s.step, intro: 'Your partner gets a code phrase when it works.', done: next });
-    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the blueprint` }), p('Your partner can’t see any of this. Call it out, like “B3 is a sensor.” Gold circles are sensors, and their laser has to cross every one. Red crosses are traps, and it can’t touch any.'), grid(marks), box);
+    el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the blueprint` }), p('Your partner can’t see any of this. Call it out, like “B3 is a sensor.” Gold circles are sensors, and their laser has to cross every one. Red crosses are traps, and it can’t touch any. The laser starts at the white arrow.'), grid(marks), box);
   }
 
   function drop() {

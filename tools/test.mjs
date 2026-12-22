@@ -8,7 +8,7 @@ import { answerKey, normalize, open } from '../assets/js/crypt.js';
 import { live, pos } from '../assets/js/puzzles/control.js';
 import { PARTS } from '../assets/js/puzzles/disguise.js';
 import { COLUMNS, wireToCut } from '../assets/js/puzzles/fruitcake.js';
-import { solved } from '../assets/js/puzzles/shaft.js';
+import { solved, trace } from '../assets/js/puzzles/shaft.js';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -74,6 +74,7 @@ game('control', 'no doorway or staircase is hidden behind another room', ({ room
 });
 game('control', 'freezing always opens a way out of every room', ({ rooms, doors }) => rooms.forEach((r, i) => assert.ok(doors.some((d) => (d.a === i || d.b === i) && d.laser !== 3), r.name)));
 game('control', 'counting questions say where to look', ({ steps }) => { for (const st of steps) if (st.count) assert.ok(!/\b(this|that|here|there)\b/i.test(st.count.q), st.count.q); });
+game('shaft', 'the first room is a gentle one', ({ rooms: [r] }) => { const path = trace(r.enter, r.solution).cells; assert.ok(Object.keys(r.solution).filter((k) => !path.includes(k)).length <= 1); });
 game('shaft', 'rooms solve, and don’t start solved', ({ rooms }) => { for (const r of rooms) { assert.ok(solved(r, r.solution)); assert.ok(!solved(r, r.initial)); } });
 test('fruitcake: the manual has one answer for every cake', () => {
   assert.equal(wireToCut(['gold', 'green', 'white', 'gold']), 1); assert.equal(wireToCut(['red', 'green', 'white']), 2);
