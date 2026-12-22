@@ -137,3 +137,4 @@ input{width:100%;min-height:48px;margin:6px 0 8px;padding:8px 12px;border:2px so
 @keyframes glow{40%{opacity:1;transform-origin:100px 98px;transform:scale(1.6)}to{opacity:.55}}@keyframes wipe{to{transform:none}}@keyframes frost{to{background:#36597a}}
 .finale-end{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);width:120px;opacity:0;pointer-events:none}.finale.go .finale-end{animation:late .5s 7s forwards}@keyframes late{to{opacity:.85;pointer-events:auto}}
 @media (prefers-reduced-motion:reduce){.ornament.open,.burn *,.burn .fuse::before{animation-duration:.01s!important;animation-delay:0s!important}#ace{animation:none}.ornament{transition:none}#snow{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px}.legend span{display:flex;align-items:center;gap:6px}.legend svg{background:var(--ice);border-radius:3px}

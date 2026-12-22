@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { answerKey, normalize, open } from '../assets/js/crypt.js';
-import { live } from '../assets/js/puzzles/control.js';
+import { live, pos } from '../assets/js/puzzles/control.js';
 import { PARTS } from '../assets/js/puzzles/disguise.js';
 import { COLUMNS, wireToCut } from '../assets/js/puzzles/fruitcake.js';
 import { solved } from '../assets/js/puzzles/shaft.js';
@@ -67,6 +67,12 @@ game('control', 'every room can be reached', ({ rooms, doors, steps }) => {
     assert.ok(seen.has(st.target) && st.target !== st.start);
   }
 });
+game('control', 'no doorway or staircase is hidden behind another room', ({ rooms, doors }) => {
+  for (const d of doors) { const a = pos(rooms[d.a]), b = pos(rooms[d.b]);
+    for (let i = 0; i <= 40; i++) { const x = a.x + (b.x - a.x) * i / 40, y = a.y + (b.y - a.y) * i / 40;
+      rooms.forEach((r, k) => { const c = pos(r); assert.ok(k === d.a || k === d.b || Math.abs(x - c.x) > 46 || Math.abs(y - c.y) > 27, `${rooms[d.a].name} to ${rooms[d.b].name} runs behind ${r.name}`); }); } }
+});
+game('control', 'freezing always opens a way out of every room', ({ rooms, doors }) => rooms.forEach((r, i) => assert.ok(doors.some((d) => (d.a === i || d.b === i) && d.laser !== 3), r.name)));
 game('control', 'counting questions say where to look', ({ steps }) => { for (const st of steps) if (st.count) assert.ok(!/\b(this|that|here|there)\b/i.test(st.count.q), st.count.q); });
 game('shaft', 'rooms solve, and don’t start solved', ({ rooms }) => { for (const r of rooms) { assert.ok(solved(r, r.solution)); assert.ok(!solved(r, r.initial)); } });
 test('fruitcake: the manual has one answer for every cake', () => {
