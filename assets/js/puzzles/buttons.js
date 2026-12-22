@@ -1,31 +1,46 @@
-// Two Buttons: each phone flashes the pattern the other one needs, then both press together on a shared clock.
+// Two Buttons: one phone reads a pattern out while the other presses it, then both press together on a shared clock.
 const FACES = ['Bell', 'Tree', 'Star', 'Flake'], ICONS = ['🔔', '🎄', '⭐', '❄️'], BEAT = 3200, SLACK = 300, NEED = 5;
 export function play(el, ctx) {
   const { h, btn, p, sfx, hinter, status, roles, swap, wait } = ctx.kit, { rounds, finish } = ctx.data;
-  const s = { role: null, round: 0, synced: false, ...ctx.saved };
+  const s = { role: null, round: 0, passed: false, synced: false, ...ctx.saved };
   const save = () => ctx.save(s);
   let turn = 0;
 
-  function patterns() {
-    const st = status(), me = ++turn, r = rounds[s.round], want = r.backwards ? [...r.patterns[s.role]].reverse() : r.patterns[s.role];
-    let typed = [], busy = false;
-    const hint = hinter([() => 'Say it back to your partner before you press anything.', () => `Yours starts with ${FACES[want[0]].toLowerCase()}, then ${FACES[want[1]].toLowerCase()}.`, () => `Here: ${want.map((i) => FACES[i].toLowerCase()).join(', ')}.`], st.say, 45);
-    const dots = p('', 'phrase'), show = () => { dots.textContent = want.map((_, i) => (i < typed.length ? '●' : '○')).join(' '); };
+  // One phone reads a pattern out, the other presses it, then they trade. Turn 0 is role 0 pressing, turn 1 is role 1.
+  const turns = rounds.flatMap((r) => r.patterns.map((pattern, who) => ({ who, pattern, backwards: r.backwards })));
+  const next = () => { s.round++; s.passed = false; save(); render(); };
+  const face = (i) => [h('span', { textContent: ICONS[i] }), h('small', { textContent: FACES[i] })];
+  const steps = (...t) => h('ol', { className: 'steps' }, ...t.map((x) => h('li', { textContent: x })));
+  const title = (t) => h('h2', { textContent: `Turn ${s.round + 1} of ${turns.length}: ${t}` });
+
+  function read({ pattern, backwards }) {
+    const me = ++turn, box = h('div'), pads = h('div', { className: 'pads' }, ...ICONS.map((_, i) => h('div', { className: 'pad-btn' }, ...face(i))));
+    const play = btn('Play the pattern', async () => {
+      play.disabled = true;
+      for (const i of pattern) { if (me !== turn || !el.isConnected) return; pads.children[i].classList.add('lit'); sfx.bell(i); await wait(700); pads.children[i].classList.remove('lit'); await wait(250); }
+      play.disabled = false; play.textContent = 'Play it again';
+    });
+    swap(box, { theirs: s.round % 4, intro: 'When they get it right, their phone shows them a code phrase.', done: next });
+    el.replaceChildren(title('you read'), steps('When your partner says “ready”, tap Play.', `${pattern.length} pictures light up, one at a time. Say each one out loud.`, backwards ? 'Read them in the order you see them. Your partner’s job is to press them backwards.' : 'Your partner presses them on their phone. You don’t press any pictures.'), play, pads, box);
+  }
+
+  function press({ pattern, backwards }) {
+    turn++;
+    const st = status(), want = backwards ? [...pattern].reverse() : pattern; let typed = 0;
+    const hint = hinter([() => 'Say the whole pattern back to your partner before you press anything.', () => `It starts with ${FACES[want[0]].toLowerCase()}, then ${FACES[want[1]].toLowerCase()}.`, () => `Press these: ${want.map((i) => FACES[i].toLowerCase()).join(', ')}.`], st.say, 45);
+    const dots = p('', 'phrase'), show = () => { dots.textContent = want.map((_, i) => (i < typed ? '●' : '○')).join(' '); };
     show();
-    const pads = h('div', { className: 'pads' }, ...ICONS.map((t, i) => { const b = btn(t, () => {
-      if (busy) return;
-      sfx.bell(i); typed.push(i); show();
-      if (typed.at(-1) !== want[typed.length - 1]) { typed = []; sfx.bad(); hint.miss(); show(); return st.say('Wrong button. Start that pattern again.'); }
-      if (typed.length === want.length) { sfx.good(); s.round++; save(); render(); }
-    }, 'pad-btn'); b.setAttribute('aria-label', FACES[i]); return b; }));
-    const flash = async (k) => {
-      if (busy) return; busy = true; st.say(`This is your partner’s pattern ${k + 1}, not yours. Read it out.`);
-      for (const i of rounds[k].patterns[1 - s.role]) { if (me !== turn || !el.isConnected) return; pads.children[i].classList.add('lit'); sfx.bell(i); await wait(620); pads.children[i].classList.remove('lit'); await wait(230); }
-      busy = false; typed = []; show();
-    };
-    el.replaceChildren(h('h2', { textContent: `Your pattern ${s.round + 1} of ${rounds.length}` }),
-      p(`Ask your partner to play your pattern ${s.round + 1} on their phone and read it out. ${r.backwards ? 'They read it forwards. You tap it in backwards.' : 'Then tap it in here.'}`), dots, pads, st.el,
-      p('When your partner asks, play one of their patterns and read it out. These aren’t yours:'), h('div', { className: 'chips' }, ...rounds.map((x, k) => btn(`Number ${k + 1}`, () => flash(k), 'chip'))), hint.button);
+    const pads = h('div', { className: 'pads' }, ...ICONS.map((_, i) => { const b = btn('', () => {
+      sfx.bell(i);
+      if (i !== want[typed]) { typed = 0; sfx.bad(); hint.miss(); show(); return st.say(`Wrong one. Start again from the ${backwards ? 'end' : 'beginning'}.`); }
+      typed++; show(); st.say('');
+      if (typed === want.length) { sfx.good(); s.passed = true; save(); render(); }
+    }, 'pad-btn'); b.append(...face(i)); return b; }));
+    el.replaceChildren(title('you press'), steps('Say “ready” to your partner.', `They’ll read out ${want.length} pictures. Listen to them all.`, backwards ? 'Press them below backwards: the last one they said goes first.' : 'Press them below in the same order.'), dots, pads, st.el, hint.button);
+  }
+
+  function ready() {
+    el.replaceChildren(h('h2', { textContent: 'Last part: press together' }), steps('Stand side by side, a phone each.', 'Both phones count down at the same moment: 3, 2, 1, Now!', 'Each of you presses your own big button on every “Now!”', `Get ${NEED} in a row to open the door. Miss one and your stars start over.`), btn('We’re both ready', together));
   }
 
   function together() {
@@ -49,16 +64,22 @@ export function play(el, ctx) {
       if (n !== said) { said = n; if (n < 4) sfx.tick(); }
       requestAnimationFrame(loop);
     };
-    el.replaceChildren(h('h2', { textContent: 'Press together' }), p(`Stand side by side. Both phones count down at the same moment. Press on “Now!” ${NEED} times in a row.`), lights, big, st.el);
+    el.replaceChildren(h('h2', { textContent: 'Press on every “Now!”' }), p(`You need ${NEED} in a row.`), lights, big, st.el);
     requestAnimationFrame(loop);
   }
 
   function render() {
     turn++;
-    if (s.role === null) return roles(el, 'Two buttons, one door', 'Each phone knows the other one’s pattern. Sit back to back and call them out.', ['I’m on the left button', 'I’m on the right button'], ['the left button', 'the right button'], (r) => { s.role = r; save(); render(); });
-    if (s.round < rounds.length) { patterns(); return ctx.skip(el, () => { s.round++; save(); render(); }); }
-    if (!s.synced) { together(); return ctx.skip(el, () => { s.synced = true; save(); render(); }); }
-    swap(el, { mine: s.role, theirs: 1 - s.role, intro: 'Perfect timing. Trade code phrases to open the door.', done: async () => { if (await ctx.check(finish)) ctx.reveal(); } });
+    if (s.role === null) return roles(el, 'Two buttons, one door', 'First, take turns: one of you reads out a pattern of pictures, the other presses it. Then you both press one big button at the same moment. No peeking at each other’s phones.', ['I’ll press first', 'I’ll read first'], ['pressing first', 'reading first'], (r) => { s.role = r; save(); render(); });
+    const now = turns[s.round];
+    if (now) {
+      if (now.who !== s.role) read(now);
+      else if (s.passed) swap(el, { mine: s.round % 4, intro: 'That’s the pattern.', done: next });
+      else press(now);
+      return ctx.skip(el, next);
+    }
+    if (!s.synced) { ready(); return ctx.skip(el, () => { s.synced = true; save(); render(); }); }
+    swap(el, { mine: s.role, theirs: 1 - s.role, intro: 'Perfect timing. If your partner’s still pressing, wait for them. Then trade code phrases to open the door.', done: async () => { if (await ctx.check(finish)) ctx.reveal(); } });
   }
   render();
 }

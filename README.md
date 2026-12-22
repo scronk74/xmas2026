@@ -24,7 +24,7 @@ All seven games are playable, with made-up content and fake hiding spots.
 | 3 | Mission Control | One runs the house, the other has the map. Call each other or shout | Is it worth keeping? |
 | 4 | Laser Shaft | Aim a laser together, then each lower Ace by tilting | Does tilt feel right? |
 | 5 | The Disguise | One describes an elf, the other builds it | Too easy or too hard? |
-| 6 | Two Buttons | Call out patterns, then press together five times | Do both phones say "Now!" at the same moment? |
+| 6 | Two Buttons | Take turns reading and pressing patterns, then press together five times | Do both phones say "Now!" at the same moment? |
 | 7 | Defuse the Fruitcake | One has the cake, the other has the manual. Five minutes | Is five minutes right? Does the star line up at the end? |
 
 Mission Control's rooms and answers are invented, so use its **Peek** button instead of taping up cards.
