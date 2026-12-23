@@ -3,6 +3,6 @@
     { "id": "camera",    "name": "Security Camera",      "color": "berry", "deg": 135 },
     { "id": "shaft",     "name": "Laser Shaft",          "color": "ice",   "deg": 225 },
     { "id": "disguise",  "name": "The Disguise",         "color": "ice",   "deg": 45 },
-    { "id": "fruitcake", "name": "Defuse the Fruitcake", "color": "berry", "deg": 315 }
+    { "id": "drop",      "name": "The Drop",             "color": "berry", "deg": 315 }
   ]
 }

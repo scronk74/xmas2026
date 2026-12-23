@@ -6,7 +6,7 @@ const LOCK = '<svg viewBox="-24 -24 68 68" aria-hidden="true"><path d="M6 9V6.5a
 
 const ICONS = {
   camera: '<path d="M24 27h17v13H24zM41 31l6-4v13l-6-4zM30 40v5h8" />', shaft: '<path d="M22 24h22L24 44h22"/>',
-  disguise: '<path d="M20 30q7-6 14 0 7-6 14 0-1 10-8 9-4-1-6-4-2 3-6 4-7 1-8-9zM27 32h3M38 32h3"/>', fruitcake: '<path d="M22 35h24v11H22zM22 39q4 5 8 0t8 0 8 0M34 35v-7M34 23v-1"/>',
+  disguise: '<path d="M20 30q7-6 14 0 7-6 14 0-1 10-8 9-4-1-6-4-2 3-6 4-7 1-8-9zM27 32h3M38 32h3"/>', drop: '<path d="M34 18v14M27 32h14l-3 10h-8zM28 47l6 5 6-5"/>',
 };
 const at = (deg, r) => [195 + r * Math.cos(deg * Math.PI / 180), 195 + r * Math.sin(deg * Math.PI / 180)];
 // Same leaves every time, so the wreath never reshuffles.
@@ -58,7 +58,7 @@ async function load(id) {
   return opened[id] ?? null;
 }
 
-const NOTES = ['Four bolts, one door. Find a card, scan it on both phones, and bring your partner. Ace says he has a way in. He doesn’t.', 'One bolt down. Ace is taking credit.', 'Halfway. I’m a little impressed. Don’t tell Ace.', 'One bolt left. Is something ticking? That’s normal. Probably.', 'It’s open. Go. Before Ace gives a speech.'];
+const NOTES = ['Four bolts, one door. Find a card, scan it on both phones, and bring your partner. Ace says he has a way in. He doesn’t.', 'One bolt down. Ace is taking credit.', 'Halfway. I’m a little impressed. Don’t tell Ace.', 'One bolt left. Ace has a plan. That’s the part that worries me.', 'It’s open. Go. Before Ace gives a speech.'];
 function buildVault() {
   $('rods').innerHTML = jobs.map((j) => `<g transform="rotate(${j.deg} 195 195)"><g class="rod" id="rod-${j.id}"><rect x="335" y="180" width="48" height="30" rx="3" fill="#d9a441"/><rect x="335" y="199" width="48" height="7" fill="#8a5a2b"/></g></g>`).join('');
   $('ornaments').replaceChildren(...jobs.map((job) => {
@@ -216,7 +216,7 @@ function showReveal(id) {
   $('rescue').hidden = true;
   $('job-body').replaceChildren(card, ...(step < 2 ? [kit.btn(step ? 'Still stuck? Show us exactly where' : 'Give us a hint', () => { state.stage[id] = step + 1; save(); showReveal(id); }, 'btn plain')] : []), back);
   scrollTo(0, 0);
-  if (id === 'fruitcake') {
+  if (id === 'drop') {
     bring('finale.js').then(({ show }) => { show($('job-body'), kit, r, state.progress[id]?.role, showHub); again(); }).catch(() => {});
   } else again();
   function again() {

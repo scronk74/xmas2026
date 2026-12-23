@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { answerKey, normalize, open } from '../assets/js/crypt.js';
 import { PARTS } from '../assets/js/puzzles/disguise.js';
-import { EDITIONS } from '../assets/js/puzzles/fruitcake.js';
-import { COL, blocked, solved, trace } from '../assets/js/puzzles/shaft.js';
+import { COL, blocked, push } from '../assets/js/puzzles/drop.js';
+import { solved, trace } from '../assets/js/puzzles/shaft.js';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -67,21 +67,12 @@ game('camera', 'every question matches the other camera', ({ rounds }) => {
 });
 game('shaft', 'the first room is a gentle one', ({ rooms: [r] }) => { const path = trace(r.enter, r.solution).cells; assert.ok(Object.keys(r.solution).filter((k) => !path.includes(k)).length <= 1); });
 game('shaft', 'rooms solve, and don’t start solved', ({ rooms }) => { for (const r of rooms) { assert.ok(solved(r, r.solution)); assert.ok(!solved(r, r.initial)); } });
-game('shaft', 'every laser has a way past it', ({ drops }) => { assert.equal(drops.length, 2); for (const b of drops.flat()) {
+game('shaft', 'both players get the same number of turns', ({ rooms }) => assert.equal(rooms.length % 2, 0));
+game('drop', 'every laser has a way past it', ({ warmup, dark }) => { assert.equal(dark.length, 2); for (const b of [warmup, ...dark].flat()) {
   if (b.blink === undefined) { assert.ok(!blocked(b, (b.col + 0.5) * COL, 0)); for (const c of [0, 1, 2, 3, 4, 5]) if (c !== b.col) assert.ok(blocked(b, (c + 0.5) * COL, 0)); }
-  else assert.ok(blocked(b, 0, -b.blink * 1000 + 8000) && !blocked(b, 0, -b.blink * 1000 + 10500));
+  else assert.ok(blocked(b, 0, -b.blink * 1000 + 8500) && !blocked(b, 0, -b.blink * 1000 + 10500));
 } });
-test('fruitcake: each manual has one answer for every cake', () => {
-  const [a, b] = EDITIONS;
-  assert.equal(a.wire(['gold', 'green', 'white', 'gold']), 1); assert.equal(a.wire(['red', 'green', 'white']), 2);
-  assert.equal(a.wire(['green', 'red', 'green', 'gold']), 2); assert.equal(a.wire(['green', 'red', 'gold', 'gold']), 0);
-  assert.equal(b.wire(['red', 'gold', 'gold', 'white'], 1234), 2); assert.equal(b.wire(['red', 'gold', 'gold', 'white'], 1235), 1);
-  assert.equal(b.wire(['red', 'gold', 'green', 'white', 'white'], 1235), 4); assert.equal(b.wire(['green', 'gold', 'red', 'white'], 1235), 2);
-  for (const e of EDITIONS) {
-    e.columns.forEach((x, i) => e.columns.forEach((y, j) => { if (i !== j) assert.ok(x.filter((c) => y.includes(c)).length < 4); }));
-    assert.equal(new Set(e.candles.map(([c]) => c)).size, 6); assert.equal(new Set(e.candles.map(([, n]) => n)).size, 6);
-  }
-});
+test('drop: tilt pushes the right way and ignores wobbles', () => { assert.equal(push(1.5), 0); assert.ok(push(10) > 0 && push(-10) < 0); assert.equal(push(60), 1); assert.equal(push(-60), -1); });
 
 test('public test codes only ever guard stand-in content', () => {
   const testing = Object.values(secret.jobs).filter((p) => p.testing);

@@ -1,4 +1,4 @@
-// Laser Shaft: aim a laser using two half-maps, then lower Ace down a dark shaft that only your partner can see.
+// Laser Shaft: aim a laser using two half-maps. One phone has the mirrors, the other has the blueprint.
 export const N = 5;
 // mirrors: { "x,y": 0 for / or 1 for \ }. The beam comes in from the left on row `enter`.
 export function trace(enter, mirrors) {
@@ -13,17 +13,13 @@ export function trace(enter, mirrors) {
   return { cells, pts };
 }
 export const solved = (room, mirrors) => { const { cells } = trace(room.enter, mirrors); return room.sensors.every((c) => cells.includes(c)) && !room.traps.some((c) => cells.includes(c)); };
-const L = 'ABCDEF';
-// The shaft is six columns wide. A bar has a gap at one column, or no gap and a blink that both phones time off the clock.
-export const COL = 50, HALF = 40;
-export const blocked = (bar, x, now) => (bar.blink === undefined ? Math.abs(x - (bar.col + 0.5) * COL) > HALF - 12 : (now / 1000 + bar.blink) % 4 < 2);
+const L = 'ABCDE';
 
 export function play(el, ctx) {
-  const { h, btn, p, sfx, hinter, status, roles, swap } = ctx.kit, { rooms, drops, finish } = ctx.data;
+  const { h, btn, p, sfx, hinter, status, roles, swap } = ctx.kit, { rooms, finish } = ctx.data;
   const s = { role: null, step: 0, mirrors: null, marks: {}, fired: false, ...ctx.saved };
   const save = () => ctx.save(s);
   const next = () => { s.step++; s.mirrors = null; s.marks = {}; s.fired = false; save(); render(); };
-  let stop = () => {};
 
   function grid(inner, onTap) {
     let g = '';
@@ -79,72 +75,8 @@ export function play(el, ctx) {
     el.replaceChildren(h('h2', { textContent: `Room ${s.step + 1}: you’ve got the blueprint` }), p('Your partner can’t see any of this. Call it out, like “B3 is a sensor.” Gold circles are sensors, and their laser has to cross every one. Red crosses are traps, and it can’t touch any. The laser starts at the white arrow.'), grid(marks), box);
   }
 
-  const TOP = 70, GAPY = 110, letters = (y) => [...L].map((c, i) => `<text x="${(i + 0.5) * COL}" y="${y}">${c}</text>`).join('');
-  const lane = (bar, y) => (bar.blink === undefined ? `M0 ${y}H${Math.max(0, (bar.col + 0.5) * COL - HALF)}M${Math.min(300, (bar.col + 0.5) * COL + HALF)} ${y}H300` : `M0 ${y}H300`);
-
-  // One phone lowers Ace blind. The other sees every laser and talks him down.
-  function lower(bars) {
-    const st = status(), W = 300, H = 380, end = bars.length * GAPY + 150, yOf = (i) => (i + 1) * GAPY + TOP;
-    const view = h('div', { className: 'shaft', innerHTML: `<svg viewBox="0 0 ${W} ${H}"><defs><radialGradient id="torch"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#12070c"/><g class="world"></g><circle class="torch" r="85" fill="url(#torch)"/><path class="rope" stroke="#f0cf86" stroke-width="3" stroke-dasharray="5 3"/><g class="ace"><g transform="translate(0 -62) scale(.8)">${document.getElementById('acefig').innerHTML}</g></g><rect width="${W}" height="24" fill="#12070c"/><g class="tags" font-size="15">${letters(17)}</g></svg>` });
-    const world = view.querySelector('.world'), ace = view.querySelector('.ace'), rope = view.querySelector('.rope'), torch = view.querySelector('.torch');
-    let x = W / 2, vx = 0, depth = 0, safe = 0, dir = 0, low = false, tilt = null, frame = 0, last = 0, pause = 0, flash = {}, peek = 0;
-    const hold = (text, on, off) => { const b = btn(text, null, 'btn hold'); b.onpointerdown = (e) => { e.preventDefault(); on(); }; b.onpointerup = b.onpointercancel = b.onpointerleave = off; b.oncontextmenu = (e) => e.preventDefault(); return b; };
-    const onTilt = (e) => { if (e.gamma !== null) tilt = Math.max(-1, Math.min(1, e.gamma / 28)); };
-    const ask = btn('Steer by tilting instead', async () => {
-      try {
-        if (window.DeviceOrientationEvent?.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
-        addEventListener('deviceorientation', onTilt); st.say('Tilt your phone to swing. Hold “Lower” to go down.');
-        setTimeout(() => { if (tilt === null) st.say('No tilt here. Use the arrow buttons.'); else ask.hidden = true; }, 900);
-      } catch { st.say('No tilt, no problem. Use the arrow buttons.'); }
-    }, 'btn plain');
-    const hint = hinter([() => 'Line up before you drop. For a blinking laser, stop above it and go the moment your partner says it’s off.', () => { peek = performance.now() + 8000; return 'Lights on for eight seconds. Look fast.'; }], st.say, 45);
-    stop = () => { cancelAnimationFrame(frame); removeEventListener('deviceorientation', onTilt); stop = () => {}; };
-    const loop = (t) => {
-      if (!el.isConnected || !view.isConnected) return stop();
-      const dt = Math.min((t - last) / 1000 || 0, 0.04), now = Date.now(); last = t;
-      if (t > pause) {
-        vx += ((dir || tilt || 0) * 200 - vx) * Math.min(1, dt * 6); x = Math.max(16, Math.min(W - 16, x + vx * dt));
-        const before = depth; if (low) depth += 95 * dt;
-        bars.forEach((b, i) => {
-          const y = yOf(i);
-          if (t > pause && depth + 28 > y && depth - 18 < y && blocked(b, x, now)) { sfx.zap(); hint.miss(); flash[i] = t + 1500; depth = safe; x = W / 2; vx = 0; low = false; pause = t + 700; st.say(`Laser ${i + 1}. Ace: “I meant to do that.” Back up you go.`); }
-          else if (before - 18 <= y && depth - 18 > y) { if (i % 2) { safe = depth + 2; st.say(`Past laser ${i + 1}. If he’s zapped now, he restarts here.`); } else st.say(`Past laser ${i + 1}.`); sfx.good(); }
-        });
-        if (depth >= end - 50) { stop(); s.fired = true; save(); sfx.win(); return render(); }
-      }
-      const top = depth - 130;
-      world.innerHTML = Array.from({ length: 12 }, (_, i) => { const y = i * 40 - ((top % 40) + 40) % 40; return `<path d="M0 ${y}H300" stroke="#2b141d" stroke-width="2"/>`; }).join('') + `<path d="M${[1, 2, 3, 4, 5].map((i) => `${i * COL} 0V380`).join('M')}" stroke="#2b141d" stroke-width="2"/>` + bars.map((b, i) => {
-        const y = yOf(i) - top; if (y < -12 || y > H + 12) return '';
-        const shown = flash[i] > t || peek > t;
-        return `<g class="tags"><circle cx="14" cy="${y}" r="12" fill="#d9a441"/><circle cx="286" cy="${y}" r="12" fill="#d9a441"/><text x="14" y="${y + 5}" fill="#2a1210" font-size="15">${i + 1}</text><text x="286" y="${y + 5}" fill="#2a1210" font-size="15">${i + 1}</text></g>${shown ? `<path d="${lane(b, y)}" stroke="#ff4766" stroke-width="6" opacity="${b.blink === undefined || blocked(b, x, now) ? 1 : 0.2}"/>` : ''}`;
-      }).join('') + `<path d="M40 ${end - top}h220v60H40z" fill="#ffd76a"/>`;
-      ace.setAttribute('transform', `translate(${x} 130) rotate(${-vx / 14})`); torch.setAttribute('cx', x); torch.setAttribute('cy', 165); rope.setAttribute('d', `M${W / 2} 0L${x} 70`);
-      frame = requestAnimationFrame(loop);
-    };
-    el.replaceChildren(h('h2', { textContent: 'You’ve got the winch' }), p('It’s dark down there. Your partner can see the lasers and you can’t. Swing Ace under the letter they call, then lower him past each numbered laser.'), view,
-      h('div', { className: 'pad' }, hold('◀', () => { dir = -1; }, () => { dir = 0; }), hold('Lower', () => { low = true; }, () => { low = false; }), hold('▶', () => { dir = 1; }, () => { dir = 0; })), st.el, ask, hint.button);
-    frame = requestAnimationFrame(loop);
-  }
-
-  function guide(bars) {
-    const box = h('div'), H = bars.length * 60 + 60, y = (i) => 62 + i * 60;
-    const view = h('div', { className: 'shaft', innerHTML: `<svg viewBox="0 0 300 ${H}"><rect width="300" height="${H}" fill="#1d0a10"/><path d="M${[1, 2, 3, 4, 5].map((i) => `${i * COL} 28V${H}`).join('M')}" stroke="#3a1a25" stroke-width="2"/><g class="tags" font-size="17">${letters(19)}</g>${bars.map((b, i) => `<path class="bar" d="${lane(b, y(i))}" stroke="#ff4766" stroke-width="6"/><g class="tags"><circle cx="14" cy="${y(i)}" r="13" fill="#d9a441"/><text x="14" y="${y(i) + 5}" fill="#2a1210" font-size="16">${i + 1}</text></g>${b.blink === undefined ? '' : `<text class="now" x="150" y="${y(i) - 10}" text-anchor="middle" font-size="15" font-weight="700" font-family="Familjen" fill="#ffd76a"></text>`}`).join('')}</svg>` });
-    const lines = view.querySelectorAll('.bar'), words = view.querySelectorAll('.now'), blinkers = bars.filter((b) => b.blink !== undefined);
-    const loop = () => {
-      if (!view.isConnected) return;
-      const now = Date.now();
-      bars.forEach((b, i) => { if (b.blink !== undefined) lines[i].setAttribute('opacity', blocked(b, 0, now) ? 1 : 0.12); });
-      blinkers.forEach((b, i) => { words[i].textContent = blocked(b, 0, now) ? 'On. Wait' : 'Off. Go now!'; });
-      requestAnimationFrame(loop);
-    };
-    swap(box, { theirs: s.step, intro: 'They get a code phrase when he’s down.', done: next });
-    el.replaceChildren(h('h2', { textContent: 'You’ve got the laser map' }), p('Your partner is lowering Ace in the dark. Call out the letter with the gap, like “Laser 1, go to B.” If a laser has no gap, it blinks. Shout when it’s off.'), view, box);
-    requestAnimationFrame(loop);
-  }
-
   function render() {
-    stop();
-    if (s.role === null) return roles(el, 'Get through the laser room', 'One of you turns mirrors. The other has the blueprint. Then you trade, and after that somebody has to lower Ace.', ['I’ll turn the mirrors first', 'I’ll read the blueprint first'], ['on mirrors to start', 'on the blueprint to start'], (r) => { s.role = r; save(); render(); });
+    if (s.role === null) return roles(el, 'Get through the laser room', 'One of you turns mirrors. The other has the blueprint. You trade after every room, and there are four.', ['I’ll turn the mirrors first', 'I’ll read the blueprint first'], ['on mirrors to start', 'on the blueprint to start'], (r) => { s.role = r; save(); render(); });
     const room = rooms[s.step];
     if (room) {
       if (s.step % 2 !== s.role) spotter(room);
@@ -152,14 +84,7 @@ export function play(el, ctx) {
       else shooter(room);
       return ctx.skip(el, next);
     }
-    const bars = drops[s.step - rooms.length];
-    if (bars) {
-      if (s.step % 2 !== s.role) guide(bars);
-      else if (s.fired) swap(el, { mine: s.step, intro: 'He’s through. He’s posing.', done: next });
-      else lower(bars);
-      return ctx.skip(el, next);
-    }
-    swap(el, { mine: 4 + s.role, theirs: 5 - s.role, intro: 'Ace has landed. He’s asking for applause. Trade code phrases instead.', done: async () => { if (await ctx.check(finish)) ctx.reveal(); } });
+    swap(el, { mine: 4 + s.role, theirs: 5 - s.role, intro: 'Every sensor’s lit. Trade code phrases to shut the lasers down.', done: async () => { if (await ctx.check(finish)) ctx.reveal(); } });
   }
   render();
 }
