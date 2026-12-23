@@ -38,9 +38,12 @@ export const PARTS = {
 };
 const ORDER = Object.keys(PARTS);
 
+// A face can carry a "look": its own hair, head or body, drawn from the encrypted puzzle. The disguise parts go on top.
 export const drawFace = (f, label = 'An elf') => {
-  const p = (k) => PARTS[k].v[f[k] ?? 0];
-  return `<svg viewBox="0 0 200 240" role="img" aria-label="${label}">${shape('M30 240Q36 206 76 202H124Q164 206 170 240z', '#3c5f86')}${shape('M30 240Q36 206 76 202L92 240zM170 240Q164 206 124 202L108 240z', '#34557a')}${dot(100, 226, 4, BRASS)}${shape('M84 180h32v28H84z', '#d99a72')}${p('ears')}<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>${both(dot(66, 149, 11, '#e2785c55'))}${shape('M50 112Q56 76 100 74 144 76 150 112 142 90 100 90 58 90 50 112z', '#c98f6a66')}${p('beard')}${p('nose')}${p('eyes')}${p('brows')}${p('neck')}${p('hat')}</svg>`;
+  const p = (k) => PARTS[k].v[f[k] ?? 0], look = f.look ?? {};
+  const body = look.body ?? shape('M30 240Q36 206 76 202H124Q164 206 170 240z', '#3c5f86') + shape('M30 240Q36 206 76 202L92 240zM170 240Q164 206 124 202L108 240z', '#34557a') + dot(100, 226, 4, BRASS) + shape('M84 180h32v28H84z', '#d99a72');
+  const head = look.head ?? `<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>` + both(dot(66, 149, 11, '#e2785c55')) + shape('M50 112Q56 76 100 74 144 76 150 112 142 90 100 90 58 90 50 112z', '#c98f6a66');
+  return `<svg viewBox="0 0 200 240" role="img" aria-label="${label}">${look.back ?? ''}${body}${p('ears')}${head}${f.look ? look.front ?? '' : p('beard')}${p('nose')}${p('eyes')}${p('brows')}${p('neck')}${p('hat')}</svg>`;
 };
 const chip = (k, i) => `<svg viewBox="${PARTS[k].box}" aria-hidden="true">${k === 'hat' || k === 'neck' ? '' : `<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>`}${PARTS[k].v[i]}</svg>`;
 
@@ -151,9 +154,9 @@ export function play(el, ctx) {
       if (s.picked === null) return;
       const who = suspects[s.picked];
       accuse.disabled = true;
-      if (await ctx.check(who.name)) return peel(who);
+      if (await ctx.check(who.key ?? who.name)) return peel(who);
       accuse.disabled = false; miss(); ctx.kit.sfx.bad();
-      say(`${who.name}: “ME? I have an alibi and a lawyer.” Not your impostor.`);
+      say(`${who.name}: “${who.alibi ?? 'ME? I have an alibi and a lawyer.'}” Not your impostor.`);
     }, 'btn');
     const mark = () => { [...grid.children].forEach((c, i) => c.setAttribute('aria-pressed', i === s.picked)); if (s.picked !== null) accuse.textContent = `Accuse ${suspects[s.picked].name}`; };
     suspects.forEach((x, i) => grid.append(h('button', { type: 'button', innerHTML: `${drawFace(x.face, '')}<b>${x.name}</b>`, onclick: () => { s.picked = i; say(''); save(); mark(); } })));

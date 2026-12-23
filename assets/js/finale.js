@@ -13,7 +13,8 @@ export function show(el, { h, btn, p, sfx, wait }, reveal, side, back) {
     stage.classList.add('go'); sfx.win(); await wait(700); sfx.win();
   };
   stage.append(h('div', { className: 'finale-end' }, btn('Done', () => { stage.remove(); intro(true); }, 'btn')));
+  const photo = reveal.photo ? btn('Show us the picture', () => photo.replaceWith(h('img', { className: 'photo', src: reveal.photo, alt: '' })), 'btn plain') : '';
   const intro = (seen) => el.replaceChildren(h('h2', { textContent: seen ? 'Go. Run.' : 'You did it' }), h('div', { className: 'card' }, p(reveal.note)),
-    ...(half ? [p('Hold your phones side by side, left and right, screens level. Then both tap within a couple of seconds of each other. The star lights on both at once.'), btn(`Light the star (this is the ${side ? 'right' : 'left'} half)`, () => start(false)), btn('Show the whole thing on this phone', () => start(true), 'btn plain')] : [btn('Light the star', () => start(true))]), btn('Back to the tree', back, 'btn plain'));
+    ...(half ? [p('Hold your phones side by side, left and right, screens level. Then both tap within a couple of seconds of each other. The star lights on both at once.'), btn(`Light the star (this is the ${side ? 'right' : 'left'} half)`, () => start(false)), btn('Show the whole thing on this phone', () => start(true), 'btn plain')] : [btn('Light the star', () => start(true))]), seen ? photo : '', btn('Back to the vault', back, 'btn plain'));
   intro(false);
 }

@@ -165,3 +165,6 @@ input{width:100%;min-height:48px;margin:6px 0 8px;padding:8px 12px;border:2px so
 .candle svg{margin:0 auto;display:block}.candle{background:radial-gradient(circle at 50% 30%,#3a2414,#171318 70%);padding:8px 8px 0;margin:0 0 10px;border-radius:4px}
 .manual .page{background:#f3e3c2;box-shadow:0 2px 0 #0004}
 .manual .page:first-child{background:radial-gradient(circle at calc(100% - 34px) 26px,#0000 24px,#8a4a2233 25px 29px,#0000 30px),#f3e3c2}
+.art svg{display:block;width:100%;max-height:300px;margin-top:14px}
+.suspects button:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 4px);justify-self:center}
+.photo{display:block;width:100%;margin:14px 0;border:8px solid #fff;border-bottom-width:26px;box-shadow:0 3px 0 #0004}

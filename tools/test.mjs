@@ -47,7 +47,7 @@ if (secret.jobs.disguise) test('disguise: exactly one suspect fits', () => {
   const looks = { hat: (i) => i > 2, beard: (i) => i > 3, neck: (i) => i > 1 };
   for (const k in looks) assert.ok(a[k] === b[k] || looks[k](a[k]) !== looks[k](b[k]), `${k} looks alike but isn’t shared`);
   const fits = suspects.filter((s) => shared.every((k) => s.face[k] === a[k]));
-  assert.deepEqual(fits.map((s) => s.name), answers);
+  assert.deepEqual(fits.map((s) => s.key ?? s.name), answers);
 });
 
 const game = (id, name, fn) => { if (secret.jobs[id]) test(`${id}: ${name}`, () => fn(secret.jobs[id].puzzle, secret.jobs[id])); };

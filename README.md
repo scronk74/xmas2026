@@ -2,29 +2,9 @@
 
 **[Open The Claus Job](https://scronk74.github.io/xmas2026/)**
 
-## Test it
+## Testing
 
-All four games are playable, with made-up content and fake hiding spots.
-
-| What | Link |
-|---|---|
-| **1. Unlock every game** (open on both phones) | [https://scronk74.github.io/xmas2026/#test](https://scronk74.github.io/xmas2026/#test) |
-| **2. Start over** (clears that phone) | [https://scronk74.github.io/xmas2026/#reset](https://scronk74.github.io/xmas2026/#reset) |
-
-1. Open link 1 on two iPhones, with silent mode off.
-2. Tap the same ornament on both phones, then **Accept the job**.
-3. Each of you picks a different role. Talk, and don't peek at each other's screens.
-4. Stuck, or just looking around? Scroll down and tap **Testing: skip this part**.
-5. After a game, tap **Testing: play this one again** to replay it.
-
-| Game | What you do | Watch for |
-|---|---|---|
-| Security Camera | Watch your tape, ask about your partner’s, then compare the two | Did you both catch what disappeared? |
-| Laser Shaft | Aim a laser together, then one lowers Ace in the dark while the other has the map | Do both phones agree when a laser blinks off? Does tilt feel right? |
-| The Disguise | One describes an elf, the other builds it | Too easy or too hard? |
-| Defuse the Fruitcake | One has the cake, the other has the manual. Then trade | Is there enough time? Does the star line up at the end? |
-
-After each win, go back to the vault to see its bolt slide open. The fourth one opens the door.
+The real codes are in place, so the old testing link no longer unlocks anything. Open the admin link from the locally printed cheat sheet on two iPhones, with silent mode off. It adds a skip button to every game. To clear a phone, open the site with `#reset` on the end.
 
 A small, one-Christmas puzzle site. Plain HTML, CSS and JavaScript, served by GitHub Pages.
 

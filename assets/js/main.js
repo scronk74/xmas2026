@@ -41,7 +41,7 @@ const get = async (path) => {
 
 // Progress lives only on this phone. If storage fails, the game still runs until the page closes.
 const KEY = 'claus-job';
-const blank = () => ({ codes: {}, solved: {}, progress: {}, briefed: {}, shown: [], muted: false, master: null, testing: false });
+const blank = () => ({ codes: {}, solved: {}, progress: {}, briefed: {}, shown: [], stage: {}, muted: false, master: null, testing: false });
 let state = blank();
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep playing */ } };
@@ -205,16 +205,22 @@ function briefing(id, puzzle, body) {
 
 function showReveal(id) {
   const r = state.solved[id], card = el('div', 'card'), back = el('button', 'btn', 'Back to the vault');
-  card.append(el('p', '', r.note), el('p', 'spot', r.spot));
+  // With a hint, the spot comes in three steps: drawing and riddle, then the hint, then the photo and the exact place.
+  const step = r.hint ? state.stage[id] ?? 0 : 2;
+  card.append(el('p', '', r.note));
+  if (step > 0 && r.hint) card.append(el('p', '', r.hint));
+  if (step > 1) card.append(el('p', 'spot', r.spot));
+  if (step > 1 && r.photo) card.append(Object.assign(el('img', 'photo'), { src: r.photo, alt: r.spot }));
+  else if (r.art) { const art = el('div', 'art'); art.innerHTML = r.art; card.append(art); }
   back.onclick = showHub;
   $('rescue').hidden = true;
-  $('job-body').replaceChildren(card, back);
+  $('job-body').replaceChildren(card, ...(step < 2 ? [kit.btn(step ? 'Still stuck? Show us exactly where' : 'Give us a hint', () => { state.stage[id] = step + 1; save(); showReveal(id); }, 'btn plain')] : []), back);
   scrollTo(0, 0);
   if (id === 'fruitcake') {
     bring('finale.js').then(({ show }) => { show($('job-body'), kit, r, state.progress[id]?.role, showHub); again(); }).catch(() => {});
   } else again();
   function again() {
-    if (state.testing || state.master) $('job-body').append(kit.btn('Testing: play this one again', () => { for (const k of ['solved', 'progress', 'briefed']) delete state[k][id]; state.shown = state.shown.filter((x) => x !== id); save(); showJob(id); }, 'btn plain'));
+    if (state.testing || state.master) $('job-body').append(kit.btn('Testing: play this one again', () => { for (const k of ['solved', 'progress', 'briefed', 'stage']) delete state[k][id]; state.shown = state.shown.filter((x) => x !== id); save(); showJob(id); }, 'btn plain'));
   }
 }
 
