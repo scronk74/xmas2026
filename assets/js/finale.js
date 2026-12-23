@@ -4,7 +4,7 @@ export function show(el, { h, btn, p, sfx, wait }, reveal, side, back) {
   const half = side === 0 || side === 1, box = `${side === 1 ? 165 : 0} 0 ${half ? 165 : 330} 420`, fit = ['xMaxYMid', 'xMinYMid'][side] ?? 'xMidYMid';
   const lines = reveal.spot.toUpperCase().split('\n');
   const text = lines.map((t, i) => `<text x="165" y="${312 + i * 44}" text-anchor="middle" textLength="${Math.min(312, t.length * 24)}" lengthAdjust="spacingAndGlyphs">${t.replace(/[<&]/g, '')}</text>`).join('');
-  const stage = h('div', { className: 'finale', innerHTML: `<svg viewBox="${box}" preserveAspectRatio="${fit}" role="img" aria-label="${reveal.spot.replace(/"/g, '')}"><defs><clipPath id="wipe"><rect class="wipe" x="0" y="268" width="330" height="150"/></clipPath></defs><g transform="translate(30 6) scale(1.35)"><circle class="glow" cx="100" cy="98" r="92" fill="#ffd76a"/><path class="star" d="${STAR}"/></g><g clip-path="url(#wipe)" font-family="Kalam" font-size="37" fill="#eefaff">${text}</g></svg>` });
+  const stage = h('div', { className: 'finale', innerHTML: `<svg style="overflow:visible" viewBox="${box}" preserveAspectRatio="${fit}" role="img" aria-label="${reveal.spot.replace(/"/g, '')}"><defs><clipPath id="wipe"><rect class="wipe" x="0" y="268" width="330" height="150"/></clipPath></defs><g transform="translate(30 6) scale(1.35)"><circle class="glow" cx="100" cy="98" r="92" fill="#ffd76a"/><path class="star" d="${STAR}"/></g><g clip-path="url(#wipe)" font-family="Kalam" font-size="37" fill="#eefaff">${text}</g></svg>` });
   const start = async (whole) => {
     if (whole) { stage.querySelector('svg').setAttribute('viewBox', '0 0 330 420'); stage.querySelector('svg').setAttribute('preserveAspectRatio', 'xMidYMid'); }
     document.body.append(stage);

@@ -5,14 +5,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { answerKey, normalize, open } from '../assets/js/crypt.js';
-import { live, pos } from '../assets/js/puzzles/control.js';
 import { PARTS } from '../assets/js/puzzles/disguise.js';
-import { COLUMNS, wireToCut } from '../assets/js/puzzles/fruitcake.js';
-import { solved, trace } from '../assets/js/puzzles/shaft.js';
+import { EDITIONS } from '../assets/js/puzzles/fruitcake.js';
+import { COL, blocked, solved, trace } from '../assets/js/puzzles/shaft.js';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
-const secret = json('secrets/puzzles.local.json'), vault = json('data/puzzles.enc.json');
+const everything = json('secrets/puzzles.local.json'), vault = json('data/puzzles.enc.json'), { jobs } = json('data/manifest.json');
+// Only the jobs on the vault are published. The rest stay in secrets/ and must not leak either.
+const secret = { ...everything, jobs: Object.fromEntries(jobs.map(({ id }) => [id, everything.jobs[id]])) };
+test('the vault holds exactly the jobs in the manifest', () => assert.deepEqual(Object.keys(vault).sort(), jobs.map((j) => j.id).sort()));
 const master = normalize(secret.master);
 
 test('answers are normalized', () => {
@@ -50,39 +52,35 @@ if (secret.jobs.disguise) test('disguise: exactly one suspect fits', () => {
 
 const game = (id, name, fn) => { if (secret.jobs[id]) test(`${id}: ${name}`, () => fn(secret.jobs[id].puzzle, secret.jobs[id])); };
 game('camera', 'every question matches the other camera', ({ rounds }) => {
-  for (const r of rounds) r.questions.forEach((set, role) => set.forEach((q) => {
-    assert.ok(q.options.includes(q.a)); assert.equal(new Set(q.options).size, 4);
-    const cam = r.cams[1 - role], n = q.q.match(/^How many (\S+)/);
-    assert.ok(q.q.includes(`camera ${2 - role}`), `question names the partner’s camera: ${q.q}`);
-    if (n) assert.equal(String(cam.props.filter((o) => o.e === n[1]).length), q.a);
-  }));
-});
-game('loot', 'sixteen different items, four letters', ({ groups, order }, job) => {
-  assert.equal(new Set(order).size, 16);
-  assert.deepEqual([...order].sort(), groups.flatMap((g) => g.words).sort());
-  assert.deepEqual(groups.map((g) => g.letter).sort(), [...job.answers[0]].sort());
-});
-game('control', 'every room can be reached', ({ rooms, doors, steps }) => {
-  assert.equal(new Set(rooms.map((r) => r.symbol)).size, rooms.length);
-  for (const st of steps.filter((x) => x.target !== undefined)) {
-    const seen = new Set([st.start]), todo = [st.start];
-    while (todo.length) { const at = todo.pop(); for (const d of doors) if ((d.a === at || d.b === at) && (!live(d, 0) || !live(d, 1))) { const to = d.a === at ? d.b : d.a; if (!seen.has(to)) { seen.add(to); todo.push(to); } } }
-    assert.ok(seen.has(st.target) && st.target !== st.start);
+  for (const r of rounds) {
+    const kinds = r.cams.map((c) => new Set(c.props.map((o) => o.e)));
+    r.questions.forEach((set, role) => set.forEach((q) => {
+      const cam = r.cams[1 - role], n = q.q.match(/^How many (\S+)/);
+      assert.ok(q.options.includes(q.a)); assert.equal(new Set(q.options).size, 4);
+      assert.ok(q.q.includes(`camera ${2 - role}`), `question names the partner’s camera: ${q.q}`);
+      if (n) { assert.equal(String(cam.props.filter((o) => o.e === n[1]).length), q.a); assert.notEqual(n[1], cam.props[cam.gone].e, 'never count the thing that vanished'); }
+      if (q.q.includes('disappeared')) assert.equal(q.a, cam.props[cam.gone].e);
+    }));
+    assert.deepEqual([...kinds[0]].filter((e) => kinds[1].has(e)), [r.both.a], 'exactly one thing is on both cameras');
+    assert.ok(r.both.options.includes(r.both.a)); assert.ok(r.cams.every((c) => c.props[c.gone].e !== r.both.a));
   }
 });
-game('control', 'no doorway or staircase is hidden behind another room', ({ rooms, doors }) => {
-  for (const d of doors) { const a = pos(rooms[d.a]), b = pos(rooms[d.b]);
-    for (let i = 0; i <= 40; i++) { const x = a.x + (b.x - a.x) * i / 40, y = a.y + (b.y - a.y) * i / 40;
-      rooms.forEach((r, k) => { const c = pos(r); assert.ok(k === d.a || k === d.b || Math.abs(x - c.x) > 46 || Math.abs(y - c.y) > 27, `${rooms[d.a].name} to ${rooms[d.b].name} runs behind ${r.name}`); }); } }
-});
-game('control', 'freezing always opens a way out of every room', ({ rooms, doors }) => rooms.forEach((r, i) => assert.ok(doors.some((d) => (d.a === i || d.b === i) && d.laser !== 3), r.name)));
-game('control', 'counting questions say where to look', ({ steps }) => { for (const st of steps) if (st.count) assert.ok(!/\b(this|that|here|there)\b/i.test(st.count.q), st.count.q); });
 game('shaft', 'the first room is a gentle one', ({ rooms: [r] }) => { const path = trace(r.enter, r.solution).cells; assert.ok(Object.keys(r.solution).filter((k) => !path.includes(k)).length <= 1); });
 game('shaft', 'rooms solve, and don’t start solved', ({ rooms }) => { for (const r of rooms) { assert.ok(solved(r, r.solution)); assert.ok(!solved(r, r.initial)); } });
-test('fruitcake: the manual has one answer for every cake', () => {
-  assert.equal(wireToCut(['gold', 'green', 'white', 'gold']), 1); assert.equal(wireToCut(['red', 'green', 'white']), 2);
-  assert.equal(wireToCut(['green', 'red', 'green', 'gold']), 2); assert.equal(wireToCut(['green', 'red', 'gold', 'gold']), 0);
-  for (const a of COLUMNS) for (const b of COLUMNS) if (a !== b) assert.ok(a.filter((x) => b.includes(x)).length < 4);
+game('shaft', 'every laser has a way past it', ({ drops }) => { assert.equal(drops.length, 2); for (const b of drops.flat()) {
+  if (b.blink === undefined) { assert.ok(!blocked(b, (b.col + 0.5) * COL, 0)); for (const c of [0, 1, 2, 3, 4, 5]) if (c !== b.col) assert.ok(blocked(b, (c + 0.5) * COL, 0)); }
+  else assert.ok(blocked(b, 0, -b.blink * 1000 + 8000) && !blocked(b, 0, -b.blink * 1000 + 10500));
+} });
+test('fruitcake: each manual has one answer for every cake', () => {
+  const [a, b] = EDITIONS;
+  assert.equal(a.wire(['gold', 'green', 'white', 'gold']), 1); assert.equal(a.wire(['red', 'green', 'white']), 2);
+  assert.equal(a.wire(['green', 'red', 'green', 'gold']), 2); assert.equal(a.wire(['green', 'red', 'gold', 'gold']), 0);
+  assert.equal(b.wire(['red', 'gold', 'gold', 'white'], 1234), 2); assert.equal(b.wire(['red', 'gold', 'gold', 'white'], 1235), 1);
+  assert.equal(b.wire(['red', 'gold', 'green', 'white', 'white'], 1235), 4); assert.equal(b.wire(['green', 'gold', 'red', 'white'], 1235), 2);
+  for (const e of EDITIONS) {
+    e.columns.forEach((x, i) => e.columns.forEach((y, j) => { if (i !== j) assert.ok(x.filter((c) => y.includes(c)).length < 4); }));
+    assert.equal(new Set(e.candles.map(([c]) => c)).size, 6); assert.equal(new Set(e.candles.map(([, n]) => n)).size, 6);
+  }
 });
 
 test('public test codes only ever guard stand-in content', () => {
@@ -96,7 +94,7 @@ test('no secrets in public files', () => {
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   assert.ok(!files.some((f) => /^(secrets|print)\//.test(f)));
   const hidden = [secret.master];
-  for (const p of Object.values(secret.jobs)) hidden.push(p.testing ? null : p.code, ...p.answers, ...p.reveal.spot.split('\n'), p.reveal.note, p.cardSpot, ...(p.private ?? []));
+  for (const p of Object.values(everything.jobs)) hidden.push(p.testing ? null : p.code, ...p.answers, ...p.reveal.spot.split('\n'), p.reveal.note, p.cardSpot, ...(p.private ?? []));
   for (const f of files.filter((n) => !/\.woff2$/.test(n))) {
     const text = readFileSync(join(root, f), 'utf8').toLowerCase();
     for (const h of hidden.filter(Boolean)) assert.ok(!text.includes(h.toLowerCase()), `a secret appears in ${f}`);

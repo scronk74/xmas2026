@@ -40,7 +40,7 @@ const ORDER = Object.keys(PARTS);
 
 export const drawFace = (f, label = 'An elf') => {
   const p = (k) => PARTS[k].v[f[k] ?? 0];
-  return `<svg viewBox="0 0 200 240" role="img" aria-label="${label}">${shape('M30 240Q36 206 76 202H124Q164 206 170 240z', '#3c5f86')}${shape('M84 180h32v28H84z', '#d99a72')}${p('ears')}<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>${p('beard')}${p('nose')}${p('eyes')}${p('brows')}${p('neck')}${p('hat')}</svg>`;
+  return `<svg viewBox="0 0 200 240" role="img" aria-label="${label}">${shape('M30 240Q36 206 76 202H124Q164 206 170 240z', '#3c5f86')}${shape('M30 240Q36 206 76 202L92 240zM170 240Q164 206 124 202L108 240z', '#34557a')}${dot(100, 226, 4, BRASS)}${shape('M84 180h32v28H84z', '#d99a72')}${p('ears')}<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>${both(dot(66, 149, 11, '#e2785c55'))}${shape('M50 112Q56 76 100 74 144 76 150 112 142 90 100 90 58 90 50 112z', '#c98f6a66')}${p('beard')}${p('nose')}${p('eyes')}${p('brows')}${p('neck')}${p('hat')}</svg>`;
 };
 const chip = (k, i) => `<svg viewBox="${PARTS[k].box}" aria-hidden="true">${k === 'hat' || k === 'neck' ? '' : `<ellipse cx="100" cy="130" rx="52" ry="58" fill="${SKIN}"/>`}${PARTS[k].v[i]}</svg>`;
 

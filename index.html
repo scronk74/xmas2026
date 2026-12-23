@@ -8,54 +8,55 @@
 <meta name="color-scheme" content="dark">
 <title>The Claus Job</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/css/main.css?v=2e47c952">
-<script type="module" src="assets/js/main.js?v=2e47c952"></script>
+<link rel="stylesheet" href="assets/css/main.css?v=5d1d7f1d">
+<script type="module" src="assets/js/main.js?v=5d1d7f1d"></script>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
 <main id="hub">
-  <header>
-    <h1>The Claus Job</h1>
-    <div id="lights" role="img" aria-label="No jobs finished yet"></div>
-  </header>
+  <h1>The Claus Job</h1>
 
-  <div class="stage">
-    <svg viewBox="0 0 390 520" aria-hidden="true">
-      <!-- vault door -->
-      <circle cx="195" cy="262" r="188" fill="#2c0710"/>
-      <circle cx="195" cy="256" r="184" fill="#8a5a2b"/>
-      <circle cx="195" cy="256" r="166" fill="#6d4320"/>
-      <circle cx="195" cy="256" r="150" fill="#7b4e25"/>
-      <g id="bolts" fill="#d9a441"></g>
-      <g stroke="#5a3517" stroke-width="9" stroke-linecap="round"><path d="M195 116V396M55 256H335M96 157L294 355M294 157L96 355"/></g>
-      <!-- tree, cut paper -->
-      <path d="M178 470h36l5 40h-48z" fill="#3a1c0e"/>
-      <path d="M197 236L371 462 318 453 283 476 236 461 192 482 146 460 104 475 70 452 18 463z" fill="#0f3a2e"/>
-      <path d="M195 150L333 352 288 345 257 366 214 351 176 370 133 349 101 361 55 354z" fill="#17523f"/>
-      <path d="M196 62L290 240 254 234 228 252 193 239 160 254 134 235 101 242z" fill="#216a50"/>
-      <g fill="none" stroke="#d9a441" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"><path d="M125 206Q190 246 262 200M88 312Q195 372 302 308M50 428Q190 490 340 426"/></g>
-      <!-- star: dark until the vault opens -->
-      <path id="star" d="M195 22l9 25 27 1-21 17 8 26-23-15-23 15 8-26-21-17 27-1z" fill="#6d4320" stroke="#d9a441" stroke-width="2.5" stroke-linejoin="round"/>
-      <!-- Ace, dangling on tinsel -->
-      <g id="ace">
-        <path d="M334-400V78" stroke="#f0cf86" stroke-width="3" stroke-dasharray="5 3"/>
-        <g transform="translate(334 78)">
-          <path d="M-3-4L-13 26-9 30 0 8 9 30 13 26 3-4z" fill="#171318"/>
-          <path d="M-14 24l-9 3 2 5 13-2zM14 24l9 3-2 5-13-2z" fill="#a51d36"/>
-          <path d="M-13 28Q0 20 13 28L11 62Q0 67-11 62z" fill="#211b22"/>
-          <path d="M-11 34L-30 58-26 63-6 48zM11 34L28 62 23 66 5 48z" fill="#211b22"/>
-          <circle cx="-29" cy="62" r="4.5" fill="#eebd94"/><circle cx="26" cy="66" r="4.5" fill="#eebd94"/>
-          <rect x="-7" y="60" width="14" height="8" fill="#171318"/>
-          <path d="M-13 76l-13-7 11 16zM13 76l13-7-11 16z" fill="#e0a97e"/>
-          <path d="M-14 68Q0 63 14 68L13 88Q0 100-13 88z" fill="#eebd94"/>
-          <path d="M-8 72Q0 66 8 72Q0 76-8 72z" fill="#fff"/>
-          <path d="M-14 78h28l-3 8q-5 3-9-3h-4q-4 6-9 3z" fill="#171318"/>
-          <path d="M-15 86Q-6 92 4 87 12 86 15 85L16 96Q10 109-2 105-9 110-14 101z" fill="#3b2016"/>
-        </g>
-      </g>
-    </svg>
-    <div id="ornaments"></div>
+<div class="stage" id="stage">
+    <div class="layer"><svg viewBox="0 0 390 390" aria-hidden="true">
+      <circle cx="195" cy="201" r="190" fill="#2c0710"/><circle cx="195" cy="195" r="190" fill="#8a5a2b"/><circle cx="195" cy="195" r="174" fill="#2a1210"/><g id="rivets" fill="#d9a441"></g>
+      <g class="inside"><circle cx="195" cy="195" r="172" fill="#ffd76a"/><g id="rays" fill="#fff0b8"></g>
+        <g id="gifts">
+          <path d="M55 296h280Q290 362 195 367 100 362 55 296z" fill="#a8702c"/>
+          <path d="M96 218h82v80H96z" fill="#c42a47"/><path d="M129 218h16v80h-16z" fill="#f8e9cb"/><path d="M137 218Q104 184 100 206 104 220 137 218 170 220 174 206 170 184 137 218z" fill="#f8e9cb"/>
+          <path d="M190 176h64v122h-64z" fill="#17523f"/><path d="M190 226h64v14h-64z" fill="#d9a441"/><path d="M215 176h14v122h-14z" fill="#d9a441"/><path d="M222 176Q194 146 190 165 194 178 222 176 250 178 254 165 250 146 222 176z" fill="#d9a441"/>
+          <path d="M262 244h56v54h-56z" fill="#a9d3d6"/><path d="M284 244h12v54h-12z" fill="#5e1226"/><path d="M290 244Q268 220 265 236 268 246 290 244 312 246 315 236 312 220 290 244z" fill="#5e1226"/>
+          <path d="M150 262h58v36h-58z" fill="#8f1d35"/><path d="M150 274h58v10h-58z" fill="#f8e9cb"/>
+        </g></g>
+    </svg></div>
+    <div class="layer door" id="door">
+      <svg viewBox="0 0 390 390" aria-hidden="true">
+        <defs><clipPath id="hole"><circle cx="195" cy="195" r="170"/></clipPath></defs>
+        <g id="rods"></g>
+        <circle cx="195" cy="195" r="166" fill="#6d4320"/><circle cx="195" cy="195" r="112" fill="#7b4e25"/><circle cx="195" cy="195" r="92" fill="none" stroke="#5a3517" stroke-width="3"/>
+        <g id="dialmarks" stroke="#d9a441" stroke-width="2.5" stroke-linecap="round"></g>
+        <g id="wheel"><g stroke="#3a1c0e" stroke-width="13" stroke-linecap="round" transform="translate(0 4)" opacity=".5"><path d="M195 137V253M137 195H253M154 154L236 236M236 154L154 236"/></g>
+          <g stroke="#d9a441" stroke-width="9" stroke-linecap="round"><path d="M195 137V253M137 195H253M154 154L236 236M236 154L154 236"/></g>
+          <circle cx="195" cy="195" r="42" fill="none" stroke="#f0cf86" stroke-width="8"/><circle cx="195" cy="195" r="15" fill="#8a5a2b" stroke="#f0cf86" stroke-width="4"/><circle cx="195" cy="137" r="8" fill="#c42a47"/></g>
+        <g clip-path="url(#hole)"><g id="ace"><g id="sway">
+          <path d="M195-300V20" stroke="#f0cf86" stroke-width="3" stroke-dasharray="5 3"/>
+          <g id="acefig" transform="translate(195 18) scale(.85)">
+            <path d="M-3-4L-13 26-9 30 0 8 9 30 13 26 3-4z" fill="#171318"/><path d="M-14 24l-9 3 2 5 13-2zM14 24l9 3-2 5-13-2z" fill="#a51d36"/>
+            <path d="M-13 28Q0 20 13 28L11 62Q0 67-11 62z" fill="#211b22"/><path d="M-11 34L-30 58-26 63-6 48zM11 34L28 62 23 66 5 48z" fill="#211b22"/>
+            <circle cx="-29" cy="62" r="4.5" fill="#eebd94"/><circle cx="26" cy="66" r="4.5" fill="#eebd94"/><rect x="-7" y="60" width="14" height="8" fill="#171318"/>
+            <path d="M-13 76l-13-7 11 16zM13 76l13-7-11 16z" fill="#e0a97e"/><path d="M-14 68Q0 63 14 68L13 88Q0 100-13 88z" fill="#eebd94"/><path d="M-8 72Q0 66 8 72Q0 76-8 72z" fill="#fff"/>
+            <path d="M-14 78h28l-3 8q-5 3-9-3h-4q-4 6-9 3z" fill="#171318"/><path d="M-15 86Q-6 92 4 87 12 86 15 85L16 96Q10 109-2 105-9 110-14 101z" fill="#3b2016"/>
+          </g></g></g></g>
+        <g id="wreath"></g>
+        <g id="bow"><path d="M190 330L150 384 168 380 176 392 202 338zM200 330L240 384 222 380 214 392 188 338z" fill="#8f1d35"/><path d="M195 328Q150 292 134 312 132 344 195 334 258 344 256 312 240 292 195 328z" fill="#c42a47"/><path d="M190 328Q160 314 148 322 160 332 190 331zM200 328Q230 314 242 322 230 332 200 331z" fill="#8f1d35"/><circle cx="195" cy="329" r="12" fill="#d8405c"/></g>
+      </svg>
+      <div id="ornaments"></div>
+    </div>
+    <div class="layer top"><svg viewBox="0 0 390 390" aria-hidden="true">
+      <circle cx="195" cy="195" r="182" fill="none" stroke="#17523f" stroke-width="5"/><circle cx="195" cy="195" r="182" fill="none" stroke="#f0cf86" stroke-width="5" stroke-dasharray="4 9"/>
+      <circle id="burn" cx="195" cy="195" r="182" fill="none" stroke="#2a1210" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 195 195)"/>
+      <g id="spark"><circle cx="195" cy="13" r="17" fill="#ffb52e" opacity=".55"/><circle cx="195" cy="13" r="8" fill="#fff3c4"/><path d="M195-10V36M172 13H218M180-2L210 28M210-2L180 28" stroke="#ffd76a" stroke-width="2.5" stroke-linecap="round"/></g>
+    </svg></div>
   </div>
+  <div id="spots" hidden></div>
   <div id="admin" hidden><p id="admin-text">Admin mode. Finished games are unlocked on this phone.</p><button type="button" id="reset" class="btn">Reset this phone</button></div>
 
   <aside class="note">
@@ -70,15 +71,15 @@
       <path d="M34 50q7 4 12-1-5 7-12 1z" fill="#b01e38"/>
       <circle cx="13" cy="46" r="2.5" fill="#d9a441"/><circle cx="67" cy="46" r="2.5" fill="#d9a441"/>
     </svg>
-    <p id="note">Seven locks, one vault. Find a card, scan it on both phones, and bring your partner. Ace is on the ceiling again. Ignore him.</p>
+    <p id="note"></p>
   </aside>
 </main>
 
 <main id="job" hidden>
-  <nav><button type="button" id="back" class="small">Back to the tree</button><button type="button" id="mute" class="small"></button></nav>
+  <nav><button type="button" id="back" class="small">Back to the vault</button><button type="button" id="mute" class="small"></button></nav>
   <h1 id="job-title"></h1>
   <div id="job-body"></div>
-  <button type="button" id="rescue" class="small">Enter Dad’s code</button>
+  <button type="button" id="rescue" class="small">Emergency exit</button>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheet-title">

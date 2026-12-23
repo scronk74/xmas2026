@@ -29,6 +29,9 @@ export function makeKit(getSound) {
     good: () => [659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.3, i * 0.09)),
     bad: () => tone(170, 0.35, 'sawtooth', 0.18, 0, 80), zap: () => tone(1600, 0.25, 'sawtooth', 0.12, 0, 120),
     boom: () => { tone(120, 1.2, 'sawtooth', 0.5, 0, 25); tone(70, 1.4, 'square', 0.3, 0, 20); },
+    clunk: () => { tone(150, 0.25, 'square', 0.4, 0.25, 45); tone(900, 0.05, 'square', 0.12, 0.25); for (let i = 0; i < 7; i++) tone(1300, 0.03, 'square', 0.08, 0.6 + i * 0.08); },
+    door: () => tone(60, 2.4, 'sawtooth', 0.3, 0.9, 36),
+    hiss: () => { for (let i = 0; i < 16; i++) tone(2200 + Math.random() * 2500, 0.05, 'sawtooth', 0.03, i * 0.1); },
     win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.9, 'triangle', 0.25, i * 0.13)),
   };
 

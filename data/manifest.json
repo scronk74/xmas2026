@@ -1,11 +1,8 @@
 {
   "jobs": [
-    { "id": "camera",    "name": "Security Camera",      "color": "berry", "x": 20, "y": 79 },
-    { "id": "loot",      "name": "Sort the Loot",        "color": "ice",   "x": 50, "y": 82 },
-    { "id": "control",   "name": "Mission Control",      "color": "berry", "x": 80, "y": 79 },
-    { "id": "shaft",     "name": "Laser Shaft",          "color": "ice",   "x": 68, "y": 59 },
-    { "id": "disguise",  "name": "The Disguise",         "color": "berry", "x": 32, "y": 59 },
-    { "id": "buttons",   "name": "Two Buttons",          "color": "ice",   "x": 50, "y": 42 },
-    { "id": "fruitcake", "name": "Defuse the Fruitcake", "color": "cream", "x": 50, "y": 23 }
+    { "id": "camera",    "name": "Security Camera",      "color": "berry", "deg": 135 },
+    { "id": "shaft",     "name": "Laser Shaft",          "color": "ice",   "deg": 225 },
+    { "id": "disguise",  "name": "The Disguise",         "color": "ice",   "deg": 45 },
+    { "id": "fruitcake", "name": "Defuse the Fruitcake", "color": "berry", "deg": 315 }
   ]
 }

@@ -2,14 +2,24 @@
 const v = new URL(import.meta.url).search;
 const $ = (id) => document.getElementById(id);
 
-const LOCK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="#d9a441" stroke-width="2.2"/><rect x="4" y="9" width="12" height="8.5" rx="1.5" fill="#d9a441"/></svg>';
+const LOCK = '<svg viewBox="-24 -24 68 68" aria-hidden="true"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="#d9a441" stroke-width="2.2"/><rect x="4" y="9" width="12" height="8.5" rx="1.5" fill="#d9a441"/></svg>';
 
-function drawBolts() {
-  $('bolts').innerHTML = Array.from({ length: 16 }, (_, i) => {
-    const a = (i * Math.PI) / 8 + Math.PI / 16;
-    return `<circle cx="${195 + 175 * Math.cos(a)}" cy="${256 + 175 * Math.sin(a)}" r="5"/>`;
-  }).join('');
-}
+const ICONS = {
+  camera: '<path d="M24 27h17v13H24zM41 31l6-4v13l-6-4zM30 40v5h8" />', shaft: '<path d="M22 24h22L24 44h22"/>',
+  disguise: '<path d="M20 30q7-6 14 0 7-6 14 0-1 10-8 9-4-1-6-4-2 3-6 4-7 1-8-9zM27 32h3M38 32h3"/>', fruitcake: '<path d="M22 35h24v11H22zM22 39q4 5 8 0t8 0 8 0M34 35v-7M34 23v-1"/>',
+};
+const at = (deg, r) => [195 + r * Math.cos(deg * Math.PI / 180), 195 + r * Math.sin(deg * Math.PI / 180)];
+// Same leaves every time, so the wreath never reshuffles.
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const leaf = (deg, r, turn, size, fill) => { const [x, y] = at(deg, r); return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(deg + 90 + turn).toFixed(1)}) scale(${size.toFixed(2)})" d="M-24 0Q-15-3-14-10-6-6-2-12 4-6 10-9 13-3 25 0 13 3 10 9 4 6-2 12-6 6-14 10-15 3-24 0z" fill="${fill}"/>`; };
+let w = '<circle cx="195" cy="195" r="132" fill="none" stroke="#0b2c23" stroke-width="50"/>';
+for (const [n, r, spread, fill] of [[38, 153, 34, '#0f3a2e'], [32, 114, -34, '#0f3a2e'], [36, 143, 24, '#17523f'], [32, 123, -24, '#17523f'], [30, 133, 0, '#216a50']])
+  for (let i = 0; i < n; i++) w += leaf(i * 360 / n + rnd() * 5, r + rnd() * 5 - 2, spread + rnd() * 26 - 13, 0.85 + rnd() * 0.25, fill);
+for (let i = 0; i < 8; i++) for (const [d, r] of [[-3, 128], [3, 131], [0, 139]]) { const [x, y] = at(i * 45 + 22.5 + d, r); w += `<circle cx="${x}" cy="${y}" r="5.5" fill="#c42a47"/><circle cx="${x - 1.7}" cy="${y - 1.8}" r="1.5" fill="#f8b9c4"/>`; }
+$('wreath').innerHTML = w;
+$('rivets').innerHTML = Array.from({ length: 24 }, (_, i) => { const [x, y] = at(i * 15 + 7.5, 182); return `<circle cx="${x}" cy="${y}" r="3.5"/>`; }).join('');
+$('dialmarks').innerHTML = Array.from({ length: 40 }, (_, i) => { const [a, b] = at(i * 9, 90), [c, d] = at(i * 9, i % 5 ? 84 : 78); return `<path d="M${a} ${b}L${c} ${d}"/>`; }).join('');
+$('rays').innerHTML = Array.from({ length: 12 }, (_, i) => { const [a, b] = at(i * 30 - 6, 172), [c, d] = at(i * 30 + 6, 172); return `<path d="M195 195L${a} ${b}L${c} ${d}z"/>`; }).join('');
 
 // Loads a module, retrying twice so one dropped request on shaky wifi doesn't kill the game.
 async function bring(path) {
@@ -31,7 +41,7 @@ const get = async (path) => {
 
 // Progress lives only on this phone. If storage fails, the game still runs until the page closes.
 const KEY = 'claus-job';
-const blank = () => ({ codes: {}, solved: {}, progress: {}, briefed: {}, muted: false, master: null, testing: false });
+const blank = () => ({ codes: {}, solved: {}, progress: {}, briefed: {}, shown: [], muted: false, master: null, testing: false });
 let state = blank();
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep playing */ } };
@@ -48,31 +58,61 @@ async function load(id) {
   return opened[id] ?? null;
 }
 
-function drawTree() {
+const NOTES = ['Four bolts, one door. Find a card, scan it on both phones, and bring your partner. Ace says he has a way in. He doesn’t.', 'One bolt down. Ace is taking credit.', 'Halfway. I’m a little impressed. Don’t tell Ace.', 'One bolt left. Is something ticking? That’s normal. Probably.', 'It’s open. Go. Before Ace gives a speech.'];
+function buildVault() {
+  $('rods').innerHTML = jobs.map((j) => `<g transform="rotate(${j.deg} 195 195)"><g class="rod" id="rod-${j.id}"><rect x="335" y="180" width="48" height="30" rx="3" fill="#d9a441"/><rect x="335" y="199" width="48" height="7" fill="#8a5a2b"/></g></g>`).join('');
   $('ornaments').replaceChildren(...jobs.map((job) => {
-    const status = state.solved[job.id] ? 'solved' : isOpen(job.id) ? 'open' : 'locked';
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `ornament ${job.color} ${status}`;
-    b.style.left = `${job.x}%`;
-    b.style.top = `${job.y}%`;
-    b.setAttribute('aria-label', `${job.name}, ${status === 'open' ? 'ready to play' : status}`);
-    if (status === 'locked') b.innerHTML = LOCK;
-    b.onclick = () => (status === 'locked' ? openSheet(job) : showJob(job.id));
+    const b = el('button', ''), [x, y] = at(job.deg, 134);
+    b.type = 'button'; b.id = `ornament-${job.id}`; b.style.left = `${x / 3.9}%`; b.style.top = `${y / 3.9}%`;
+    b.onclick = () => (state.solved[job.id] || state.briefed[job.id] ? showJob(job.id) : isOpen(job.id) ? light(job.id) : openSheet(job));
     return b;
   }));
-  const n = jobs.filter((j) => state.solved[j.id]).length;
-  $('lights').innerHTML = jobs.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
-  $('lights').setAttribute('aria-label', `${n} of ${jobs.length} jobs finished`);
-  $('star').setAttribute('fill', state.solved.fruitcake ? '#ffd76a' : '#6d4320');
+}
+// The first time they start a job, a spark runs around the rim.
+async function light(id) {
+  const turn = ++current;
+  $('stage').classList.add('lit'); kit.sfx.hiss();
+  await kit.wait(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1650);
+  $('stage').classList.remove('lit');
+  if (turn === current) showJob(id);
+}
+// shown: the jobs whose bolts have already slid back, so each new win can play out in front of them.
+function drawVault(shown) {
+  const n = shown.length, open = n === jobs.length;
+  for (const job of jobs) {
+    const b = $(`ornament-${job.id}`), done = shown.includes(job.id), status = done ? 'solved' : state.solved[job.id] || isOpen(job.id) ? 'open' : 'locked', [x, y] = at(job.deg, 1).map((v) => v - 195);
+    b.className = `ornament ${job.color} ${status}${done ? ' won' : ''}`;
+    b.setAttribute('aria-label', `${job.name}, ${{ solved: 'finished', open: 'ready to play', locked: 'locked' }[status]}`);
+    b.innerHTML = status === 'locked' ? LOCK : `<svg viewBox="0 0 68 68" aria-hidden="true" fill="none" stroke="#ffd76a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[job.id]}</svg>`;
+    b.style.transform = done ? `translate(${-x * 9}px,${-y * 9}px)` : ''; b.tabIndex = open ? -1 : 0;
+    $(`rod-${job.id}`).style.transform = done ? 'translateX(-20px)' : '';
+  }
+  $('ace').style.transform = `translateY(${40 + n * 28}px)`;
+  $('wheel').style.transform = `rotate(${open ? 1080 : n * 90}deg)`;
+  $('stage').classList.toggle('open', open);
+  $('note').textContent = NOTES[Math.round((n * 4) / jobs.length)];
+  $('spots').hidden = !open;
+  $('spots').replaceChildren(...jobs.map((job) => kit.btn(`Hiding spot: ${job.name}`, () => showJob(job.id), 'btn plain')));
   $('admin').hidden = !state.master && !state.testing;
   if (state.testing) $('admin-text').textContent = 'Testing mode. Every game is unlocked on this phone.';
+}
+async function drawHub() {
+  const turn = current, shown = jobs.map((j) => j.id).filter((id) => state.shown.includes(id) && state.solved[id]);
+  const fresh = jobs.map((j) => j.id).filter((id) => state.solved[id] && !shown.includes(id));
+  drawVault(shown);
+  for (const id of fresh) {
+    await kit.wait(700); if (turn !== current) return;
+    shown.push(id); state.shown = [...shown]; save();
+    kit.sfx.clunk(); drawVault(shown);
+    if (shown.length === jobs.length) { kit.sfx.door(); if (!state.muted) playRiff(1.4); }
+  }
 }
 
 function showHub() {
   current++;
-  $('job').hidden = true; $('hub').hidden = false; $('snow').hidden = false;
-  drawTree();
+  $('job').hidden = true; $('hub').hidden = false;
+  scrollTo(0, 0);
+  drawHub();
 }
 
 function openSheet(job, rescue = false) {
@@ -105,7 +145,7 @@ const el = (tag, className, textContent = '') => Object.assign(document.createEl
 
 async function showJob(id) {
   const turn = ++current, job = jobs.find((j) => j.id === id), body = $('job-body');
-  $('hub').hidden = true; $('snow').hidden = true; $('job').hidden = false;
+  $('hub').hidden = true; $('job').hidden = false;
   $('job-title').textContent = job.name;
   $('rescue').hidden = !!state.solved[id];
   $('rescue').onclick = () => openSheet(job, true);
@@ -116,7 +156,7 @@ async function showJob(id) {
   if (turn !== current) return;
   if (!puzzle) {
     delete state.codes[id]; save();
-    body.replaceChildren(el('p', '', 'This job wouldn’t open. Go back to the tree and scan its card again.'));
+    body.replaceChildren(el('p', '', 'This job wouldn’t open. Go back to the vault and scan its card again.'));
     return;
   }
   if (!state.briefed[id]) { await briefing(id, puzzle, body); if (turn !== current) return; }
@@ -164,7 +204,7 @@ function briefing(id, puzzle, body) {
 }
 
 function showReveal(id) {
-  const r = state.solved[id], card = el('div', 'card'), back = el('button', 'btn', 'Back to the tree');
+  const r = state.solved[id], card = el('div', 'card'), back = el('button', 'btn', 'Back to the vault');
   card.append(el('p', '', r.note), el('p', 'spot', r.spot));
   back.onclick = showHub;
   $('rescue').hidden = true;
@@ -174,11 +214,11 @@ function showReveal(id) {
     bring('finale.js').then(({ show }) => { show($('job-body'), kit, r, state.progress[id]?.role, showHub); again(); }).catch(() => {});
   } else again();
   function again() {
-    if (state.testing || state.master) $('job-body').append(kit.btn('Testing: play this one again', () => { for (const k of ['solved', 'progress', 'briefed']) delete state[k][id]; save(); showJob(id); }, 'btn plain'));
+    if (state.testing || state.master) $('job-body').append(kit.btn('Testing: play this one again', () => { for (const k of ['solved', 'progress', 'briefed']) delete state[k][id]; state.shown = state.shown.filter((x) => x !== id); save(); showJob(id); }, 'btn plain'));
   }
 }
 
-// An original sneaky bass line with sleigh bells. About five seconds, to fit the fuse.
+// The theme: "God Rest Ye Merry, Gentlemen" (traditional) as a spy tune in five-four, with a creeping bass and sleigh bells.
 let audio;
 function sound() {
   if (!audio) {
@@ -188,9 +228,9 @@ function sound() {
   if (audio.state !== 'running') audio.resume();
   return { audio, out: audio.riff };
 }
-function playRiff() {
+function playRiff(delay = 0) {
   try {
-    const { out } = sound(), step = 0.2, t0 = audio.currentTime + 0.08;
+    const { out } = sound(), step = 0.15, t0 = audio.currentTime + 0.08 + delay;
     const tone = (at, midi, len, type, vol) => {
       const o = audio.createOscillator(), g = audio.createGain();
       o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
@@ -205,13 +245,13 @@ function playRiff() {
       g.gain.setValueAtTime(0.22, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
       n.connect(f).connect(g).connect(out); n.start(at);
     };
-    [45, 0, 0, 52, 0, 51, 0, 48, 45, 0, 0, 53, 0, 52, 0, 44].forEach((m, i) => {
-      if (m) { tone(t0 + i * step, m, 0.32, 'triangle', 0.8); tone(t0 + i * step, m, 0.16, 'sawtooth', 0.14); }
-      if (i % 2 === 0) jingle(t0 + i * step);
-    });
-    [[8, 76], [10, 72], [11, 71], [14, 68]].forEach(([i, m]) => tone(t0 + i * step, m, 0.4, 'square', 0.07));
-    [57, 60, 64, 68, 71].forEach((m) => tone(t0 + 17 * step, m, 1.5, 'sawtooth', 0.09));
-    tone(t0 + 17 * step, 33, 1.6, 'triangle', 0.9); jingle(t0 + 17 * step);
+    // Three bars of ten eighth notes, grouped two, two, three, three.
+    const bass = [[40, 0], [40, 2], [47, 4], [46, 5], [43, 7], [45, 8], [46, 9]], bars = [0, -2, 0];
+    bars.forEach((shift, bar) => bass.forEach(([m, i]) => { const w = t0 + (bar * 10 + i) * step; tone(w, m + shift, 0.26, 'triangle', 0.8); tone(w, m + shift, 0.13, 'sawtooth', 0.13); }));
+    for (let i = 0; i < 30; i++) if ([0, 2, 4, 7].includes(i % 10)) jingle(t0 + i * step);
+    [64, 71, 71, 69, 67, 66, 64, 62, 64, 66, 67, 69].forEach((m, i) => { const w = t0 + i * 2 * step; tone(w, m, 0.34, 'square', 0.075); tone(w, m + 12, 0.2, 'triangle', 0.07); });
+    const end = t0 + 24 * step;
+    [59, 64, 67, 71, 73].forEach((m) => tone(end, m, 1.4, 'sawtooth', 0.08)); tone(end, 71, 1.2, 'square', 0.08); tone(end, 28, 1.6, 'triangle', 0.9); jingle(end);
   } catch { /* silence is fine */ }
 }
 const showMute = () => { $('mute').textContent = state.muted ? 'Sound is off' : 'Sound is on'; };
@@ -249,45 +289,13 @@ async function readLink() {
   if (admin) $('note').textContent = 'That code didn’t open anything.';
 }
 
-function startSnow() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('snow'), g = c.getContext('2d');
-  let w, h;
-  const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 2);
-    w = innerWidth; h = innerHeight;
-    c.width = w * d; c.height = h * d;
-    g.setTransform(d, 0, 0, d, 0, 0);
-  };
-  size();
-  addEventListener('resize', size);
-  const flakes = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, p: Math.random() * 6 }));
-  let last = 0;
-  const frame = (t) => {
-    const dt = Math.min((t - last) / 1000, 0.05);
-    last = t;
-    g.clearRect(0, 0, w, h);
-    g.fillStyle = '#f8e9cb99';
-    for (const f of flakes) {
-      f.y += (dt * (10 + f.r * 14)) / h;
-      if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
-      g.beginPath();
-      g.arc(f.x * w + Math.sin(t / 1600 + f.p) * 9, f.y * h, f.r, 0, 7);
-      g.fill();
-    }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-
-drawBolts();
-startSnow();
 showMute();
 try {
   [{ jobs }, vault] = await Promise.all([get('manifest.json'), get('puzzles.enc.json')]);
+  buildVault();
   await readLink();
   addEventListener('hashchange', readLink);
 } catch (err) {
   console.error(err);
-  $('note').textContent = 'The tree didn’t load. Check your connection, then refresh the page.';
+  $('note').textContent = 'The vault didn’t load. Check your connection, then refresh the page.';
 }

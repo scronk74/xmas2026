@@ -21,7 +21,8 @@ for (const p of Object.values(secret.jobs)) if (!p.testing && (!p.code || rotate
 writeFileSync(file, JSON.stringify(secret, null, 2) + '\n');
 
 const master = normalize(secret.master), out = {};
-for (const [id, p] of Object.entries(secret.jobs)) {
+for (const { id } of manifest) {
+  const p = secret.jobs[id];
   const puzzle = { ...p.puzzle, code: p.code };
   out[id] = {
     puzzle: await seal(normalize(p.code), puzzle),
@@ -39,9 +40,6 @@ mkdirSync(at('print'), { recursive: true });
 
 const cards = await Promise.all(inOrder.map(async (j) => `<section><h2>${esc(j.name)}</h2>${await QRCode.toString(`${SITE}#u=${j.id}.${j.code}`, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' })}<p>${esc(j.teaser)}</p><p>Scan this on both phones. If it won’t scan, tap this job’s ornament and type:</p><code>${esc(j.code)}</code></section>`));
 writeFileSync(at('print/qr-sheet.html'), page('QR cards', 'main{display:grid;grid-template-columns:1fr 1fr}section{border:1px dashed #888;padding:.25in;text-align:center;break-inside:avoid}h2{margin:0;color:#8f1d35}svg{width:2.1in;height:2.1in}p{margin:.05in 0}code{font:bold 15px monospace}', `<main>${cards.join('')}</main>`));
-
-const rooms = secret.jobs.control?.puzzle.rooms ?? [];
-writeFileSync(at('print/room-cards.html'), page('Room cards for Mission Control', 'main{display:grid;grid-template-columns:1fr 1fr}section{border:1px dashed #888;height:3.2in;text-align:center;break-inside:avoid;padding:.2in}div{font-size:1.7in;line-height:1.2}', `<main>${rooms.map((r) => `<section><div>${esc(r.symbol)}</div><p>Tape this up in: ${esc(r.name)}</p></section>`).join('')}</main>`));
 
 const total = inOrder.reduce((n, j) => n + (j.cash ?? 0), 0);
 const rows = inOrder.map((j, i) => `<tr><td>${i + 1}. ${esc(j.name)}<td>${esc(j.cardSpot)}<td>${esc(j.code)}<td>${esc(j.answers.join(' / '))}<td>${esc(j.reveal.spot)}<td>$${j.cash ?? 0}`).join('');
