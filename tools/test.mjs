@@ -86,8 +86,27 @@ test('no secrets in public files', () => {
   assert.ok(!files.some((f) => /^(secrets|print)\//.test(f)));
   const hidden = [secret.master];
   for (const p of Object.values(everything.jobs)) hidden.push(p.testing ? null : p.code, ...p.answers, ...p.reveal.spot.split('\n'), p.reveal.note, p.cardSpot, ...(p.private ?? []));
-  for (const f of files.filter((n) => !/\.woff2$/.test(n))) {
-    const text = readFileSync(join(root, f), 'utf8').toLowerCase();
+  for (const f of files.filter((n) => !/\.woff2$/.test(n) && n !== 'data/puzzles.enc.json')) {
+    let text = readFileSync(join(root, f), 'utf8').toLowerCase();
+    // The admin link is public on purpose, in the README only.
+    if (f === 'README.md') text = text.replace(`#admin=${secret.master}`.toLowerCase(), '');
     for (const h of hidden.filter(Boolean)) assert.ok(!text.includes(h.toLowerCase()), `a secret appears in ${f}`);
+  }
+});
+
+// Random text this long contains short words by chance, so look inside it instead: every part must be base64 that unpacks to noise.
+test('the encrypted file holds only noise', () => {
+  const hidden = [secret.master];
+  for (const p of Object.values(everything.jobs)) hidden.push(p.testing ? null : p.code, ...p.answers, ...p.reveal.spot.split('\n'), p.reveal.note, p.cardSpot, ...(p.private ?? []));
+  const raw = readFileSync(join(root, 'data/puzzles.enc.json'), 'utf8');
+  for (const h of hidden.filter((x) => x && x.length > 7)) assert.ok(!raw.toLowerCase().includes(h.toLowerCase()), 'a secret appears in the encrypted file');
+  for (const job of Object.values(JSON.parse(raw))) {
+    assert.deepEqual(Object.keys(job).sort(), ['puzzle', 'puzzleMaster', 'revealMaster', 'reveals']);
+    for (const box of [job.puzzle, job.puzzleMaster, job.revealMaster, ...job.reveals]) {
+      assert.deepEqual(Object.keys(box).sort(), ['d', 'iv', 's']);
+      for (const part of Object.values(box)) assert.match(part, /^[A-Za-z0-9+/]+=*$/);
+      const bytes = Buffer.from(box.d, 'base64'), plain = bytes.filter((c) => c > 31 && c < 127).length / bytes.length;
+      assert.ok(plain < 0.5, 'part of the encrypted file looks like readable text');
+    }
   }
 });
