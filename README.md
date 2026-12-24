@@ -1,12 +1,44 @@
 # The Claus Job
 
+A small, one-Christmas puzzle hunt for two players on two iPhones. Plain HTML, CSS and JavaScript, served by GitHub Pages.
+
 **[Open The Claus Job](https://scronk74.github.io/xmas2026/)**
+
+## Links
+
+| What | Where |
+|---|---|
+| The game | https://scronk74.github.io/xmas2026/ |
+| Clear a phone and start over | https://scronk74.github.io/xmas2026/#reset, then tap the reset button twice |
+| Code | https://github.com/scronk74/xmas2026 |
+| Is the latest version live yet? | https://github.com/scronk74/xmas2026/deployments |
+
+These are on the owner's computer only, never in this repo. Open them in a browser:
+
+| What | File |
+|---|---|
+| Cards to print, one per game | `print/qr-sheet.html` |
+| Cheat sheet with every code and the admin link | `print/cheat-sheet.html` |
+
+## How a hunt runs
+
+1. The players get a card and scan its QR code on both phones. That unlocks one game. If it won't scan, they tap that game's ornament and type the code on the card.
+2. They read the briefing, pick different roles and play. Every game needs both phones and a lot of talking.
+3. Winning slides back one bolt on the vault and gives them a riddle, then a hint, then the exact place to look.
+4. After all four games the vault door opens.
+
+| Game | What they do |
+|---|---|
+| Security Camera | Watch different tapes, then answer questions about each other's |
+| Laser Shaft | One turns mirrors, the other reads the blueprint |
+| The Disguise | Describe and rebuild faces, then pick the impostor from a lineup |
+| The Drop | Tilt the phone to lower Ace past lasers, first lit, then in the dark |
 
 ## Testing
 
-The real codes are in place, so the old testing link no longer unlocks anything. Open the admin link from the locally printed cheat sheet on two iPhones, with silent mode off. It adds a skip button to every game. To clear a phone, open the site with `#reset` on the end.
+Open the admin link from the cheat sheet on both phones, with silent mode off. It unlocks every game and adds skip and replay buttons. Clear both phones with the reset link before the real thing, or everything stays unlocked.
 
-A small, one-Christmas puzzle site. Plain HTML, CSS and JavaScript, served by GitHub Pages.
+If a player is completely stuck, tap "Emergency exit" inside that game and type the master code from the cheat sheet. It goes straight to the reveal.
 
 ## If you're one of the agents
 
