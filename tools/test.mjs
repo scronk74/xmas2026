@@ -87,9 +87,8 @@ test('no secrets in public files', () => {
   const hidden = [secret.master];
   for (const p of Object.values(everything.jobs)) hidden.push(p.testing ? null : p.code, ...p.answers, ...p.reveal.spot.split('\n'), p.reveal.note, p.cardSpot, ...(p.private ?? []));
   for (const f of files.filter((n) => !/\.woff2$/.test(n) && n !== 'data/puzzles.enc.json')) {
-    let text = readFileSync(join(root, f), 'utf8').toLowerCase();
-    // The admin link is public on purpose, in the README only.
-    if (f === 'README.md') text = text.replace(`#admin=${secret.master}`.toLowerCase(), '');
+    const text = readFileSync(join(root, f), 'utf8').toLowerCase();
+    assert.ok(!/#admin=[a-z]+-/.test(text), `an admin link appears in ${f}`);
     for (const h of hidden.filter(Boolean)) assert.ok(!text.includes(h.toLowerCase()), `a secret appears in ${f}`);
   }
 });

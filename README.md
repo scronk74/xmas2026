@@ -9,7 +9,6 @@ A small, one-Christmas puzzle hunt for two players on two iPhones. Plain HTML, C
 | What | Where |
 |---|---|
 | The game | https://scronk74.github.io/xmas2026/ |
-| **Play any game without a card** (admin link: everything unlocked, with skip and replay buttons) | https://scronk74.github.io/xmas2026/#admin=CAROL-PEANUT-COMET-BONFIRE-62 |
 | Clear a phone and start over | https://scronk74.github.io/xmas2026/#reset, then tap the reset button twice |
 | Code | https://github.com/scronk74/xmas2026 |
 | Is the latest version live yet? | https://github.com/scronk74/xmas2026/deployments |
@@ -19,7 +18,7 @@ These are on the owner's computer only, never in this repo. Open them in a brows
 | What | File |
 |---|---|
 | Cards to print, one per game | `print/qr-sheet.html` |
-| Cheat sheet with every code | `print/cheat-sheet.html` |
+| Cheat sheet with every code, and the admin link that unlocks every game | `print/cheat-sheet.html` |
 | Walkthrough of every screen, with spoilers | `print/walkthrough.html` |
 
 ## How a hunt runs
@@ -38,7 +37,7 @@ These are on the owner's computer only, never in this repo. Open them in a brows
 
 ## Testing
 
-Open the admin link above on both phones, with silent mode off. It unlocks every game and adds skip and replay buttons. Clear both phones with the reset link before the real thing, or everything stays unlocked.
+Open the admin link from the cheat sheet on both phones, with silent mode off. It unlocks every game and adds skip and replay buttons. Clear both phones with the reset link before the real thing, or everything stays unlocked.
 
 If a player is completely stuck, tap "Emergency exit" inside that game and type the master code from the cheat sheet. It goes straight to the reveal.
 
